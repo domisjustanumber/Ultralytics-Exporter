@@ -27,7 +27,7 @@ writer and the parity code.
 | `plans/` | A local working folder. Git ignores it. |
 | `CITATIONS.md`, `references.bib` | The form of a citation, and the sources of a published or decided thing ([section 5](#5-decision-log)) |
 | `research/` | The research notes and their sources. A module: its `AGENTS.md` holds the rules of a note. Its log is in `research/decisions/`. |
-| `ultralytics_exporter/` | The Python package: `families/` holds the plain values of each family, `export/` holds the export chain, `sidecar/` holds the sidecar writer (its command is in the docstring of `writer.py`), `parity/` holds the parity run and the GPU placement check (the commands are in the docstrings of `host.py`, `upstream.py` and `placement.py`) |
+| `ultralytics_exporter/` | The Python package: `families/` holds the plain values of each family, `export/` holds the export chain, `sidecar/` holds the sidecar writer (its command is in the docstring of `writer.py`), `parity/` holds the parity run, the NaN score check and the GPU placement check (the commands are in the docstrings of `host.py`, `upstream.py`, `nan_score.py` and `placement.py`) |
 | `export-env/` | The environment of the upstream library. Its `raw_export` command is in the docstring of `ultralytics_exporter/export/raw_export.py`. |
 | `exports/` | The export root: the sidecars and `lineage/`, the record of each ONNX file. The ONNX files are only on the local disk. `ultralytics_exporter/export/finalize.py` and the sidecar writer make this folder. |
 | `tests/` | The tests of the exporter |
