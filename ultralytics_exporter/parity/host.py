@@ -11,7 +11,7 @@ The gates come from the workflow page `parity.md` of skellyspecs, and each gate 
 
 The steps, from the root of the repo. Give each family its own work folder. The list of images is `parity-images.yaml` of the pinned skellyspecs:
 
-    uv run python -m ultralytics_exporter.parity.host prepare --image-list <file> --images <val2017> --work temp/parity
+    uv run python -m ultralytics_exporter.parity.host prepare --family yolo26_detect --image-list <file> --images <val2017> --work temp/parity
     (for each size) ultralytics_exporter.parity.upstream reference, in the environment of export-env/
     uv run python -m ultralytics_exporter.parity.host raw --family yolo26_detect --root exports --work temp/parity
     (for each size) ultralytics_exporter.parity.upstream decode, in the environment of export-env/
@@ -48,7 +48,8 @@ from ultralytics_exporter.parity.pairs import compare, export_error, largest
 REPO = Path(__file__).parents[2]
 BATCH = 3
 BATCH_INPUTS = 6  # The items of input B: the largest verification batch.
-SEED = 0  # The manifest needs it. Each raw row is in the files, so no row is chosen with it.
+SEED = 0  # The manifest needs it. No row is chosen with it.
+PACKED_ROWS = 100
 RAW_LIMIT = {"fp32": {"box": 0.05, "score": 0.0001}, "fp16": {"box": 1.0, "score": 0.002}}
 # The standard set reaches no downscale, no scaled side with a fraction, and no image with no detection. For the sizes
 # m and l it also reaches no clamp on one side of an image: the crop cuts through persons.
@@ -60,6 +61,8 @@ MADE = {
     "up_below_half": {"op": "resize", "from": ["coco_000000292225"], "size": [500, 333]},  # height 426.24
     "crop_bottom": {"op": "crop", "from": ["coco_000000064084"], "box": [0, 0, 640, 327]},
 }
+# With the images above, the pose sizes n, m and l reach no clamp of a box on the left or the top side.
+MADE_POSE = {"crop_left_top": {"op": "crop", "from": ["coco_000000000872"], "box": [200, 200, 621, 640]}}
 
 
 def sha256(data: bytes) -> str:
@@ -71,14 +74,18 @@ def dataset_images(image_list: Path) -> list[dict]:
     return [{"key": i["key"], "source": listed["source"], "id": i["id"], "sha256": i["sha256"], "stop_gap": True} for i in listed["images"]]
 
 
-def prepare(image_list: Path, folder: Path, work: Path) -> None:
+def made_images(family) -> dict:
+    return MADE | (MADE_POSE if family.MODEL_ID == "yolo26-coco17" else {})
+
+
+def prepare(family, image_list: Path, folder: Path, work: Path) -> None:
     images = {}
     for entry in dataset_images(image_list):
         data = (folder / f"{entry['id']:012d}.jpg").read_bytes()
         if sha256(data) != entry["sha256"]:
             raise ValueError(f"{entry['key']}: the SHA-256 is not the value of the list")
         images[entry["key"]] = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-    for key, recipe in MADE.items():
+    for key, recipe in made_images(family).items():
         if recipe["op"] == "flat":
             width, height = recipe["size"]
             images[key] = np.full((height, width, 3), recipe["value"], np.uint8)
@@ -136,6 +143,14 @@ def column_kinds(count: int) -> np.ndarray:
     return np.array(["box"] * 4 + ["score"] * 2 + ["keypoint", "keypoint", "keypoint_score"] * ((count - 6) // 3))
 
 
+def stored_rows(raw: np.ndarray, sidecar) -> np.ndarray:
+    """The rows of the array file: each row, or the 100 rows with the highest score of an output with packed keypoints.
+    With all rows, the file of a pose model is larger than the limit of 512 KiB."""
+    if not sidecar.outputs[0].packed_keypoints:
+        return np.arange(len(raw), dtype=np.int32)
+    return np.argsort(-raw[:, 4], kind="stable")[:PACKED_ROWS].astype(np.int32)
+
+
 def check_file(family, version: str, root: Path, size: str, precision: str, images: dict, upstream) -> tuple[dict, dict, list[str]]:
     """Run one ONNX file. Give its arrays, its manifest item without the path and the hash, and the failures."""
     detector = create_detector(
@@ -170,15 +185,16 @@ def check_file(family, version: str, root: Path, size: str, precision: str, imag
         host_gaps.append(in_model_pixels(found, scales[index]))
         alone += [(key, float(row[4])) for rows in one_side for row in rows]
         inputs[key] = sha256(tensors[index].tobytes())
+        rows = stored_rows(raw[index], detector.sidecar)
         arrays |= {
-            f"{key}__raw_rows": np.arange(len(raw[index]), dtype=np.int32),
-            f"{key}__raw_{output}": raw[index],
+            f"{key}__raw_rows": rows,
+            f"{key}__raw_{output}": raw[index][rows],
             f"{key}__final_boxes": final[:, :4].astype(np.float32),
             f"{key}__final_scores": final[:, 4].astype(np.float32),
             f"{key}__final_classes": final[:, 5].astype(np.int32),
         }
         if "keypoint" in raw_limit:
-            points = final[:, 6:].reshape(len(final), -1, 3).astype(np.float32)
+            points = final[:, 6:].reshape(len(final), (final.shape[1] - 6) // 3, 3).astype(np.float32)
             arrays |= {f"{key}__final_row_keypoints": points[..., :2], f"{key}__final_row_keypoint_scores": points[..., 2]}
     limit, measured = largest(export_gaps), largest(host_gaps)
     for name, value in measured.items():
@@ -232,7 +248,7 @@ def check(family, root: Path, image_list: Path, work: Path, out: Path, sizes: li
             path = out / f"{size}.{precision}.npz"
             np.savez_compressed(path, **arrays)
             files.append({"path": path.name, "sha256": sha256(path.read_bytes()), **item})
-    made = [{"key": k, "made": r, "pixels_sha256": sha256(images[k].tobytes()), "stop_gap": True} for k, r in MADE.items()]
+    made = [{"key": k, "made": r, "pixels_sha256": sha256(images[k].tobytes()), "stop_gap": True} for k, r in made_images(family).items()]
     manifest = {
         "parity_format": 1,
         "exporter": "Ultralytics-Exporter",
@@ -279,10 +295,10 @@ def main() -> None:
     first, second, third, fourth = (steps.add_parser(name) for name in ("prepare", "check", "batch-inputs", "raw"))
     for step in (first, second, third, fourth):
         step.add_argument("--work", required=True, type=Path)
+        step.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
     for step in (first, second):
         step.add_argument("--image-list", required=True, type=Path)
     for step in (second, third, fourth):
-        step.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
         step.add_argument("--root", required=True, type=Path)
     for step in (second, third):
         step.add_argument("--out", required=True, type=Path)
@@ -291,10 +307,10 @@ def main() -> None:
     first.add_argument("--images", required=True, type=Path)
     third.add_argument("--bundle", required=True, type=Path)
     args = parser.parse_args()
-    if args.step == "prepare":
-        prepare(args.image_list, args.images, args.work)
-        return
     family = importlib.import_module(f"ultralytics_exporter.families.{args.family}")
+    if args.step == "prepare":
+        prepare(family, args.image_list, args.images, args.work)
+        return
     if args.step == "raw":
         raw_values(family, args.root, args.work, args.sizes)
         return
