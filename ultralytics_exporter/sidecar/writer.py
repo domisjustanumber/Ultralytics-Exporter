@@ -1,0 +1,150 @@
+"""Write the sidecar of a family from its batch 3 ONNX files, and load it with skellytracker.
+
+    uv run python -m ultralytics_exporter.sidecar.writer --family yolo26_detect --root exports
+
+The files must be in the sidecar folder of the family, under the export root.
+"""
+
+import argparse
+import ast
+import hashlib
+import importlib
+import tomllib
+from pathlib import Path
+
+import onnx
+import yaml
+from skellytracker.core.model_spec.loader import load_sidecar
+
+SCHEMA_VERSION = "2.0.0-alpha.1"
+BATCH = 3
+MIN_SCORE = 0.25  # `conf` of the upstream predictor (cfg/default.yaml)
+WEIGHTS_LICENSE = {
+    "id": "AGPL-3.0-only",
+    "url": "https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/LICENSE",
+}
+
+
+def read_graph(path: Path) -> dict:
+    """The input, the output and the class names of an ONNX file with one input and one output."""
+    model = onnx.load(path)
+    (graph_input,), (graph_output,) = model.graph.input, model.graph.output
+
+    def dtype(value) -> str:
+        return onnx.helper.tensor_dtype_to_np_dtype(value.type.tensor_type.elem_type).name
+
+    def shape(value) -> list[int]:
+        # A symbolic dim has the value 0 here, and the shape check of `build_sidecar` refuses it.
+        return [dim.dim_value for dim in value.type.tensor_type.shape.dim]
+
+    names = ast.literal_eval({p.key: p.value for p in model.metadata_props}["names"])
+    if sorted(names) != list(range(len(names))):
+        raise ValueError(f"{path.name}: the class indices have a gap")
+    return {
+        "input": (graph_input.name, dtype(graph_input), shape(graph_input)),
+        "output": (graph_output.name, dtype(graph_output), shape(graph_output)),
+        "classes": [names[i] for i in range(len(names))],
+    }
+
+
+def build_sidecar(family, folder: Path, version: str) -> dict:
+    sizes, graphs = {}, {}
+    for size in family.CHECKPOINTS:
+        artifacts = {}
+        for precision in ("fp32", "fp16"):
+            path = folder / f"{family.MODEL_ID}-{size}_b{BATCH}_{precision}.onnx"
+            graphs[path.name] = read_graph(path)
+            artifacts[precision] = {"filename": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        sizes[size] = artifacts
+    # One contract for each size and each precision: the family invariant of the spec.
+    first = next(iter(graphs.values()))
+    if different := [name for name, graph in graphs.items() if graph != first]:
+        raise ValueError(f"these files have a different input, output or class list: {different}")
+    (input_name, input_dtype, input_shape), (output_name, output_dtype, output_shape) = first["input"], first["output"]
+    batch, channels, height, width = input_shape
+    if (batch, channels) != (BATCH, 3) or not height or not width or output_shape[0] != BATCH or 0 in output_shape:
+        raise ValueError(f"not a static batch {BATCH} graph: {input_shape} -> {output_shape}")
+
+    return {
+        "source": {"name": "ultralytics-exporter", "version": version},
+        "model_id": family.MODEL_ID,
+        "display_name": family.DISPLAY_NAME,
+        "role": family.ROLE,
+        "license": {"model": WEIGHTS_LICENSE, "training_data": family.TRAINING_DATA},
+        "input": {
+            "name": input_name,
+            "dtype": {"fp32": input_dtype, "fp16": input_dtype},
+            "color_format": "rgb",
+            "normalization": "unit_float",
+            "resize": {
+                "method": "letterbox",
+                "pad_position": "center",
+                "rounding": "half_even",
+                "pad_value": 114,
+                "interpolation": "linear",
+            },
+        },
+        "batching": {"batch": BATCH, "batch_conversion": {"profile_id": "static-batch-v1"}},
+        "outputs": [
+            {
+                "name": output_name,
+                "dtype": {"fp32": output_dtype, "fp16": output_dtype},
+                "semantic": "packed_detections",
+                **family.OUTPUT_FIELDS,
+            }
+        ],
+        "object": {
+            "classes": first["classes"],
+            "decode": {
+                "selection": "none",
+                "box_format": "xyxy",
+                "box_space": "pixel",
+                "score_field": "score",
+                "class_field": "class_index",
+                "min_score": MIN_SCORE,
+                "clamp_boxes": True,
+                "max_detections": output_shape[1],
+            },
+        },
+        "sizes": {
+            size: {
+                "input": {"shape": [-1, channels, height, width], "resize": {"target_size": [height, width]}},
+                "onnx": {"precision_artifacts": artifacts, "output_shapes": [output_shape]},
+            }
+            for size, artifacts in sizes.items()
+        },
+    }
+
+
+class _NoAliases(yaml.SafeDumper):
+    def ignore_aliases(self, data) -> bool:
+        return True
+
+
+def write_sidecar(family, root: Path) -> Path:
+    """Write the sidecar under the export root. Keep the file only when skellytracker accepts it."""
+    pyproject = tomllib.loads((Path(__file__).parents[2] / "pyproject.toml").read_text(encoding="utf-8"))
+    folder = root / family.SIDECAR_FOLDER
+    sidecar = build_sidecar(family, folder, pyproject["project"]["version"])
+    body = yaml.dump(sidecar, Dumper=_NoAliases, sort_keys=False, allow_unicode=True, width=1000)
+    path = folder / f"{family.MODEL_ID}.yaml"
+    # The spec wants quotes on the version. PyYAML writes none.
+    path.write_text(f'schema_version: "{SCHEMA_VERSION}"\n{body}', encoding="utf-8", newline="\n")
+    try:
+        load_sidecar(path, root)
+    except Exception:
+        path.unlink()
+        raise
+    return path
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--family", required=True, choices=["yolo26_detect"])
+    parser.add_argument("--root", required=True, type=Path)
+    args = parser.parse_args()
+    print(write_sidecar(importlib.import_module(f"ultralytics_exporter.families.{args.family}"), args.root))
+
+
+if __name__ == "__main__":
+    main()
