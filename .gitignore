@@ -36,6 +36,3 @@ plans/
 __pycache__/
 *.py[co]
 .venv/
-
-# Input B of the batch-conversion check: preprocessed photos of a dataset
-/payloads/*/batch/inputs/

@@ -16,11 +16,11 @@ The steps, from the root of the repo. The list of images is `parity-images.yaml`
         --image-list <file> --work temp/parity --out payloads/yolo26/parity
 
 `batch-inputs` writes input B of the batch-conversion check of the workflow: six preprocessed images for each size.
-Git does not track these files, because they are made from photos. The lineage record of the family gets the images
+They are made from photos, so keep them out of git and out of the bundle, and give their folder to `batch --inputs`. The lineage record of the family gets the images
 and the SHA-256 of each file, so that a reviewer can make the same bytes. After `prepare`:
 
     uv run python -m ultralytics_exporter.parity.host batch-inputs --family yolo26_detect --root exports \\
-        --work temp/parity --out payloads/yolo26/batch/inputs
+        --work temp/parity --out temp/batch-inputs/yolo26
 """
 
 import argparse
