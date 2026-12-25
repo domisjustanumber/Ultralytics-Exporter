@@ -1,0 +1,971 @@
+{
+  "model_id": "yolo26",
+  "source_commit": "71f995b64e929cee3173cd2a575b6b5084299b39",
+  "upstream": {
+    "library": "ultralytics",
+    "version": "8.4.234",
+    "commit": "f6f72e65c430e546eda64f0ba02f9ebfeca89905"
+  },
+  "files": [
+    {
+      "path": "verification/yolo26/yolo26-n_b1_fp32.onnx",
+      "size": "n",
+      "precision": "fp32",
+      "batch": 1,
+      "sha256": "fd2868ee854366b59270e82518020b3eb37f08d39b1bf0961c9ab0c5a5837ca7",
+      "sha256_without_date": "28537ba9b66298e1efb30edce95bb02944dbd20373f9fba20c5d4e31a311e411",
+      "bytes": 9942111,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+        "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-n_b2_fp32.onnx",
+      "size": "n",
+      "precision": "fp32",
+      "batch": 2,
+      "sha256": "484d1c63c33cd6af808d5470b1a7756ea8a05a955bbbeef6f35a45a4f53a026e",
+      "sha256_without_date": "f30fe99cd57ea6a7200156d52526263a5c7c00bd0fcabd21e415ad9d3b2c2bc4",
+      "bytes": 9942111,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+        "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-n_b3_fp32.onnx",
+      "size": "n",
+      "precision": "fp32",
+      "batch": 3,
+      "sha256": "038bf75947ff2d074064924c76c3cf718f664cdf4ca16edf3f1e3bf25b2c90c7",
+      "sha256_without_date": "fdfe84e60b5470023d7b859915dcbcc00cd83a5980abb476b22d36a2ad2b4522",
+      "bytes": 9942111,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+        "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-n_b6_fp32.onnx",
+      "size": "n",
+      "precision": "fp32",
+      "batch": 6,
+      "sha256": "a94fadf111725586a45993fdbe0d313139b464b560f043f29e8b4a96ec1b0829",
+      "sha256_without_date": "ee32bebd1d6681a2c50d29e9dde41c272055abd888aa53bca9771d4ff6a754ab",
+      "bytes": 9942111,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+        "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-n_b1_fp16.onnx",
+      "size": "n",
+      "precision": "fp16",
+      "batch": 1,
+      "sha256": "24b44d3329ad07f711ac9151a6a0b1d36fc177e44400d8705835dfd000566e90",
+      "sha256_without_date": "2ee3d2349ac0759163d8ae01c74cf74acea1f8ef28d35a2ad02ad4d2d2a5daa3",
+      "bytes": 5041246,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+        "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-n_b2_fp16.onnx",
+      "size": "n",
+      "precision": "fp16",
+      "batch": 2,
+      "sha256": "ae45dc7dab6595448ab4c457319ece92136b15c738ab861031bd28b6a05482c2",
+      "sha256_without_date": "d085e5db6afe98c3f6606a47ddb46025b75fb8393b10e16984ad51a7c7280206",
+      "bytes": 5041246,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+        "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-n_b3_fp16.onnx",
+      "size": "n",
+      "precision": "fp16",
+      "batch": 3,
+      "sha256": "d7211e091e42dce8c1a13cef6d72009afd993e315bb703b0a63402309190e7a5",
+      "sha256_without_date": "f471df431e70c874ecae06a24c8ccf42845adaec9b93ea7ba7bdcac90211031a",
+      "bytes": 5041246,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+        "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-n_b6_fp16.onnx",
+      "size": "n",
+      "precision": "fp16",
+      "batch": 6,
+      "sha256": "5885be7e7f2be1f2d2029f52c9bf074cf14f8576922c9fff00cc609af59212ad",
+      "sha256_without_date": "57a066d89a8e826a8d0070b5fd83220a7b4213ea6adb03762ef218ac0a50b7d5",
+      "bytes": 5041246,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+        "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-s_b1_fp32.onnx",
+      "size": "s",
+      "precision": "fp32",
+      "batch": 1,
+      "sha256": "51962ccdd74998597bd253bc379861e795bdb4f7cf680db09b7e27566a5437b9",
+      "sha256_without_date": "eb465a76eaa086eaea58ed39acd15285c1592f530264fdf82056b688ca37de87",
+      "bytes": 38291284,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+        "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-s_b2_fp32.onnx",
+      "size": "s",
+      "precision": "fp32",
+      "batch": 2,
+      "sha256": "1371063c343f618b8cb82f56532b9d6d481995d5e4b8b9ed86a1a6a4fb10e094",
+      "sha256_without_date": "a1a06c1ee7d44ce2342503b4579e35ca9ecf5c9906c9c1b81e4301215a01ea00",
+      "bytes": 38291284,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+        "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-s_b3_fp32.onnx",
+      "size": "s",
+      "precision": "fp32",
+      "batch": 3,
+      "sha256": "0283e09a67280c4fd0e5b032bfe4024ee5906cdd96f043108650cfa2ccc05f89",
+      "sha256_without_date": "337d6f43386162856e9843e7f2bce8502f354ad3a57d8f05c9fbc067a94ee38a",
+      "bytes": 38291284,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+        "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-s_b6_fp32.onnx",
+      "size": "s",
+      "precision": "fp32",
+      "batch": 6,
+      "sha256": "89f2b7e267b908e8387be05b1a3bceeabf651f402599f6db2a4f97a0d224fee1",
+      "sha256_without_date": "8723779309f5e4f4798297c04f12247f353ef15e49e512ef56112d9586a5b588",
+      "bytes": 38291284,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+        "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-s_b1_fp16.onnx",
+      "size": "s",
+      "precision": "fp16",
+      "batch": 1,
+      "sha256": "9f54cc6cb0f7ba4a3a3c2745a3be53d91a0a9be32b05e213d3d27bd8bbf908f1",
+      "sha256_without_date": "663556dd44b151cdca8c2d4d3c97cfadb264afa1ec0c748a0cbd4dc8b1c3bc1c",
+      "bytes": 19216031,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+        "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-s_b2_fp16.onnx",
+      "size": "s",
+      "precision": "fp16",
+      "batch": 2,
+      "sha256": "1e5fb6773b7bb06d347790e4a5cf38a71cb338e5931d54defeb6fccc54494deb",
+      "sha256_without_date": "db29e4d200710a6b56660ed093414223c6407b40d56bfd2788d3279b118f144d",
+      "bytes": 19216031,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+        "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-s_b3_fp16.onnx",
+      "size": "s",
+      "precision": "fp16",
+      "batch": 3,
+      "sha256": "627641bf16a0edf2100a02038f47dc6906ac10a9808ff5fb311f42a01c74ebc2",
+      "sha256_without_date": "142e3392849d78470c42c3537c0dd8d291352dfe3a0a7bd5e8e44a56326d98cc",
+      "bytes": 19216031,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+        "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-s_b6_fp16.onnx",
+      "size": "s",
+      "precision": "fp16",
+      "batch": 6,
+      "sha256": "e026ea295814ff06bb6f37331d734fea9b9e413bb3a206921393c8cbec537f50",
+      "sha256_without_date": "2b20153211eb71b715d95c616e2a20c43d1e26fecd385a5359d5599bfd9e27c8",
+      "bytes": 19216031,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s.pt",
+        "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-m_b1_fp32.onnx",
+      "size": "m",
+      "precision": "fp32",
+      "batch": 1,
+      "sha256": "87f82d2eaec60fdf48e7606f668f1bb30ff563a6ea8f53a7733f327f9719f7d5",
+      "sha256_without_date": "d432ea0a48f2a003872473e2aa1180fbe1e792ff0dfa7e303faba06671c2c284",
+      "bytes": 81963311,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt",
+        "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-m_b2_fp32.onnx",
+      "size": "m",
+      "precision": "fp32",
+      "batch": 2,
+      "sha256": "972409e75b349daa5fa456fc5cd89a2d98929af3eee98fe48f646ee040bb49e4",
+      "sha256_without_date": "3368ca57845e6c995bff4db0ba1212e32071502c23ffb2722327bfc66c698b3a",
+      "bytes": 81963311,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt",
+        "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-m_b3_fp32.onnx",
+      "size": "m",
+      "precision": "fp32",
+      "batch": 3,
+      "sha256": "dbac47281faf36b8e1b012f4a315ab87327883e3f58304a36c5f3b852312cc5b",
+      "sha256_without_date": "ab26565bf6523dc7a19bd2d43d4e1badbcc177c7be3180c2988a9491eed1e86c",
+      "bytes": 81963311,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt",
+        "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-m_b6_fp32.onnx",
+      "size": "m",
+      "precision": "fp32",
+      "batch": 6,
+      "sha256": "f72287ca4b5a197682e7006137959be6610d976aeb929ec69e31772a3637dffb",
+      "sha256_without_date": "827b489dca04f4a259c3285a3f3b80e6be5d227809886339553c70dced395049",
+      "bytes": 81963311,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt",
+        "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-m_b1_fp16.onnx",
+      "size": "m",
+      "precision": "fp16",
+      "batch": 1,
+      "sha256": "68ec256378ec31340e39ce1135097330e7753fbff9cb1a3772757d9d3c30d9da",
+      "sha256_without_date": "3b8a5f61a100018a7fa7d28acf5965df16304f4fd2a268826ae1b98645fcb0d8",
+      "bytes": 41058092,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt",
+        "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-m_b2_fp16.onnx",
+      "size": "m",
+      "precision": "fp16",
+      "batch": 2,
+      "sha256": "fc93b568f8c586d0e078b77b70f198da59e0b0889b0637504efa3d6887959c94",
+      "sha256_without_date": "72e115ad7d97d636a8b7f2140d9d455e0ef7d51af557c11d1a28704ee0ff6d9e",
+      "bytes": 41058092,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt",
+        "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-m_b3_fp16.onnx",
+      "size": "m",
+      "precision": "fp16",
+      "batch": 3,
+      "sha256": "c99ee545ee10d31f5045961072d63f8dd425e8c0880c6339b914147069143644",
+      "sha256_without_date": "7c7188fdc1abd0696a01b07905bea188dded11915ba10bbfc3fea1f751cfece6",
+      "bytes": 41058092,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt",
+        "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-m_b6_fp16.onnx",
+      "size": "m",
+      "precision": "fp16",
+      "batch": 6,
+      "sha256": "2f676738a8a35faba6d9109664295536fe95a94200d951a474a57a3dfe0f628c",
+      "sha256_without_date": "c07e6d750ebf759a152fbe2c194f023d9f14b947fdf3bcffce49760fbd809dcc",
+      "bytes": 41058092,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26m.pt",
+        "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-l_b1_fp32.onnx",
+      "size": "l",
+      "precision": "fp32",
+      "batch": 1,
+      "sha256": "58b3f4a99d312b40f4a6a4365ee4c291022f6c517787f3538e8204931209a0f4",
+      "sha256_without_date": "9ac72b7940368ff658dd8e640317df0253595f6d8bf3dc9994af73edeb049035",
+      "bytes": 99613485,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l.pt",
+        "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-l_b2_fp32.onnx",
+      "size": "l",
+      "precision": "fp32",
+      "batch": 2,
+      "sha256": "556a2dfddb95663606f7b75c3e949e8dc9b01917030f8ba1c9a64fc39aa098b4",
+      "sha256_without_date": "59c55bbc7be2901c3c1cd63bae916e77311adab8b248551093cbe39a39f87cf5",
+      "bytes": 99613485,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l.pt",
+        "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-l_b3_fp32.onnx",
+      "size": "l",
+      "precision": "fp32",
+      "batch": 3,
+      "sha256": "f9ecd1df35463acb551500da022d7a0ef819731701d0c3cf947e29a8cb1be45a",
+      "sha256_without_date": "14ba1cb0dca947f332471cfe701f66eceaa05243d3ed94d2895f8289f5918b6e",
+      "bytes": 99613485,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l.pt",
+        "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-l_b6_fp32.onnx",
+      "size": "l",
+      "precision": "fp32",
+      "batch": 6,
+      "sha256": "a5d050c312cf76d3fc9e99e0b9e29df73027ccbc47abbdff3a427eb0eace7ec0",
+      "sha256_without_date": "b64fd5ea0f875cb9440e22b38000d1d66340e4e801f020fa53e7f619155a5b4c",
+      "bytes": 99613485,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l.pt",
+        "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-l_b1_fp16.onnx",
+      "size": "l",
+      "precision": "fp16",
+      "batch": 1,
+      "sha256": "3ada573747c6e59952077afc6cabba9c83d9cde7e14dcda0210ebb8355e8fe70",
+      "sha256_without_date": "b80ce33599181389bad33cf822ddba1241650578e3ad6ea0c149e125fac54f7f",
+      "bytes": 49915668,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l.pt",
+        "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-l_b2_fp16.onnx",
+      "size": "l",
+      "precision": "fp16",
+      "batch": 2,
+      "sha256": "5a6bac39c7478889b03f05fd961a71d0f69c48f57c6fce6be36287cce086268d",
+      "sha256_without_date": "934d558e0a18de5268ce04a6119cff98611cd6e53e11529b71dd64ef45872ea0",
+      "bytes": 49915668,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l.pt",
+        "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-l_b3_fp16.onnx",
+      "size": "l",
+      "precision": "fp16",
+      "batch": 3,
+      "sha256": "9a5c145b29b151c41f201776a2db48a43dfd372559cc58daffee9d47e800082e",
+      "sha256_without_date": "86c3499422afd9e3ab30f81bcc329ed55e43524eefdc9c719a4e9ebf15bba659",
+      "bytes": 49915668,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l.pt",
+        "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-l_b6_fp16.onnx",
+      "size": "l",
+      "precision": "fp16",
+      "batch": 6,
+      "sha256": "51ffeb659f6a018392e8edf99425ce548408732f8f8f826eeeec5fc5c3bac8bd",
+      "sha256_without_date": "59362d4dc8686c5343d4c43ae4410f8f5d5c53a6076e91facba92345571fee55",
+      "bytes": 49915668,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26l.pt",
+        "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-x_b1_fp32.onnx",
+      "size": "x",
+      "precision": "fp32",
+      "batch": 1,
+      "sha256": "5e4a1b6b93d5c115dc4747b336448adab9e87948f344b54c71e45ec95d444c41",
+      "sha256_without_date": "2e00fcc441776ffbecc570256c07f4f626c9fa204967782e15fd3ab32f00487b",
+      "bytes": 223287629,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x.pt",
+        "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-x_b2_fp32.onnx",
+      "size": "x",
+      "precision": "fp32",
+      "batch": 2,
+      "sha256": "e350503cb24e8dae65bd753621571370a5d16c6d38bfe03ee5a20c0b868ba2c9",
+      "sha256_without_date": "6615f80b79a65b3eb818f741ca51e7514d841b67fbce6538866e1c74ce0e1a2a",
+      "bytes": 223287629,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x.pt",
+        "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-x_b3_fp32.onnx",
+      "size": "x",
+      "precision": "fp32",
+      "batch": 3,
+      "sha256": "1205f4cf5695e1d950e076d342d26635395999c700c7e0eda00e86371dc0c89b",
+      "sha256_without_date": "4d1ebfdb21dee7e6120123b0eb3c47d8dbf0434914a7d32f32adc0f0fa0b3b6c",
+      "bytes": 223287629,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x.pt",
+        "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-x_b6_fp32.onnx",
+      "size": "x",
+      "precision": "fp32",
+      "batch": 6,
+      "sha256": "dffb0824d3e468d54e03c83eec21e7e1fc4c1213e5ddcedcab250136e5fd9bf7",
+      "sha256_without_date": "f1ba2e32d7e99891ee0670e540ca975a71069a465930e69c638df9ee1b65e414",
+      "bytes": 223287629,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x.pt",
+        "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [],
+      "fp16_conversion": null,
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-x_b1_fp16.onnx",
+      "size": "x",
+      "precision": "fp16",
+      "batch": 1,
+      "sha256": "880ed6fe034c8b7cc74647fe407dc22c8d1c49eb0ddfc0dc54d4dffb7e795d1d",
+      "sha256_without_date": "cf4d6a2244fda9e3b6ea8a5a16c4320eba0a32f1e939879e4ab61a9d856427b9",
+      "bytes": 111752758,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x.pt",
+        "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-x_b2_fp16.onnx",
+      "size": "x",
+      "precision": "fp16",
+      "batch": 2,
+      "sha256": "5225b5693eaae2993b7854cbaf88880758416172b2610d95c97db7f5377d2059",
+      "sha256_without_date": "a505428b817ac69c7ab6fdaf36e09d8cf55164e44d4d6d3840ba8366a58d03a8",
+      "bytes": 111752758,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x.pt",
+        "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "detectors/object_detectors/yolo26/yolo26-x_b3_fp16.onnx",
+      "size": "x",
+      "precision": "fp16",
+      "batch": 3,
+      "sha256": "0176612b8584297d6d5cebdd2d267d07d6b2a662c2bc35583f2662a818245f6d",
+      "sha256_without_date": "dca7f31b16045dc952405880e9bd680012115cae1353f51e4696d50e9dd73eff",
+      "bytes": 111752758,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x.pt",
+        "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    },
+    {
+      "path": "verification/yolo26/yolo26-x_b6_fp16.onnx",
+      "size": "x",
+      "precision": "fp16",
+      "batch": 6,
+      "sha256": "77b8233b12288759e0e41cd36115ad89a482436dd97dceba459ceaf98baa12c2",
+      "sha256_without_date": "b2c4f848cd82f0162908423e328e28e2ae54b2f4926782b595a9ffe55a5432a6",
+      "bytes": 111752758,
+      "checkpoint": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26x.pt",
+        "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92"
+      },
+      "export_tool": "pytorch 2.15.0",
+      "opset": 18,
+      "ir_version": 8,
+      "graph_changes": [
+        {
+          "change": "sort_nodes",
+          "decision": "EFW3"
+        }
+      ],
+      "fp16_conversion": {
+        "tool": "onnxruntime.transformers.float16.convert_float_to_float16",
+        "version": "1.30.0",
+        "called_by": "ultralytics",
+        "io": "float32"
+      },
+      "published": null
+    }
+  ]
+}

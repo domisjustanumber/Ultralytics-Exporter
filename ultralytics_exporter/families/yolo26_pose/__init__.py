@@ -10,3 +10,5 @@ CHECKPOINTS = {
     "l": ("yolo26l-pose.pt", "ad33da8a29ea5772318c4c980844e47b56792d2b63815ad4e8e09c078c7d1abf"),
     "x": ("yolo26x-pose.pt", "08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d"),
 }
+
+SIDECAR_FOLDER = "detectors/keypoint_detectors/yolo26/coco17"
