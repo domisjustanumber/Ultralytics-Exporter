@@ -250,7 +250,7 @@ def check(family, root: Path, image_list: Path, work: Path, out: Path, sizes: li
             files.append({"path": path.name, "sha256": sha256(path.read_bytes()), **item})
     made = [{"key": k, "made": r, "pixels_sha256": sha256(images[k].tobytes()), "stop_gap": True} for k, r in made_images(family).items()]
     manifest = {
-        "parity_format": 1,
+        "parity_format": 2,
         "exporter": "Ultralytics-Exporter",
         "commit": head_commit(),
         "script": Path(__file__).relative_to(REPO).as_posix(),

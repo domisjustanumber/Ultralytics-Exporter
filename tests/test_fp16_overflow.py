@@ -16,4 +16,4 @@ def test_it_finds_a_value_between_two_nodes_in_the_last_image(tmp_path):
     tensors = np.zeros((4, 2), np.float32)
     tensors[3, 1] = -40.0  # Not in a full batch of 3.
     # x, inner, y (float16 before its Cast), big and small.
-    assert largest_value(tmp_path / "fp32.onnx", tmp_path / "fp16.onnx", tensors) == (40000.0, "inner", 5)
+    assert largest_value(tmp_path / "fp32.onnx", tmp_path / "fp16.onnx", tensors) == (40000.0, "inner", 5, [])

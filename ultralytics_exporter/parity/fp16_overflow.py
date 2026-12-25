@@ -23,19 +23,24 @@ BATCH = 3
 LIMIT = 32752.0  # Half of 65504, the largest float16 value.
 
 
-def float16_names(model: onnx.ModelProto) -> set[str]:
-    """The tensors that the fp16 file has in float16. Its Cast before a float32 output takes the name of that output."""
-    graph = onnx.shape_inference.infer_shapes(model).graph
-    names = {v.name for v in graph.value_info if v.type.tensor_type.elem_type == TensorProto.FLOAT16}
-    outputs = {v.name for v in graph.output}
-    casts = {name for node in graph.node if node.op_type == "Cast" and node.input[0] in names for name in node.output}
-    return names | {t.name for t in graph.initializer if t.data_type == TensorProto.FLOAT16} | (casts & outputs)
+def twins(fp32: onnx.GraphProto, fp16: onnx.ModelProto) -> tuple[set[str], list[str]]:
+    """The tensors of the fp32 file that the fp16 file has in float16, and the float16 tensors with no such tensor.
+    A twin has the same name. For the output of a Cast that the conversion added, it is the input of the Cast. For the
+    input of the Cast before a float32 output, it is the output of the Cast."""
+    graph = onnx.shape_inference.infer_shapes(fp16).graph
+    checked = {v.name for v in graph.value_info if v.type.tensor_type.elem_type == TensorProto.FLOAT16}
+    checked |= {t.name for t in graph.initializer if t.data_type == TensorProto.FLOAT16}
+    known = {name for node in fp32.node for name in node.output} | {v.name for v in [*fp32.input, *fp32.initializer]}
+    casts = [(node.input[0], node.output[0]) for node in graph.node if node.op_type == "Cast"]
+    others = {output: source for source, output in casts} | {source: output for source, output in casts if output in known}
+    found = {name: name if name in known else others.get(name) for name in checked}
+    return {twin for twin in found.values() if twin in known}, sorted(name for name, twin in found.items() if twin not in known)
 
 
-def largest_value(fp32: Path, fp16: Path, tensors: np.ndarray) -> tuple[float, str, int]:
-    """The largest absolute value, its tensor, and the count of the tensors that the check reads."""
-    wanted = float16_names(onnx.load(fp16))
+def largest_value(fp32: Path, fp16: Path, tensors: np.ndarray) -> tuple[float, str, int, list[str]]:
+    """The largest absolute value, its tensor, the count of the tensors that the check reads, and those with no twin."""
     model = onnx.shape_inference.infer_shapes(onnx.load(fp32))
+    wanted, alone = twins(model.graph, onnx.load(fp16))
     known = {v.name: v.type.tensor_type.elem_type for v in [*model.graph.value_info, *model.graph.output]}
     names = [name for node in model.graph.node for name in node.output if name in wanted and known[name] == TensorProto.FLOAT]
     constants = {t.name: float(np.abs(numpy_helper.to_array(t)).max()) for t in model.graph.initializer if t.name in wanted and t.dims != [0]}
@@ -56,10 +61,11 @@ def largest_value(fp32: Path, fp16: Path, tensors: np.ndarray) -> tuple[float, s
         runs = [session.run(maxima, {source: padded[i : i + BATCH]}) for i in range(0, len(padded), BATCH)]
         del session
     values = dict(zip(names, np.max(np.array(runs, np.float64), axis=0).tolist(), strict=True)) | constants
-    values[model.graph.input[0].name] = float(np.abs(tensors).max())
+    if source in wanted:
+        values[source] = float(np.abs(tensors).max())
     # A NaN has no order, so it counts as the largest value.
     name = max(values, key=lambda key: np.nan_to_num(values[key], nan=np.inf))
-    return values[name], name, len(values)
+    return values[name], name, len(values), alone
 
 
 def main() -> None:
@@ -74,10 +80,10 @@ def main() -> None:
         with np.load(args.work / f"upstream-{size}.npz") as file:
             tensors = np.stack([file[key] for key in file.files if key.endswith("__tensor")])
         fp32, fp16 = (args.root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}-{size}_b{BATCH}_{p}.onnx" for p in ("fp32", "fp16"))
-        value, name, count = largest_value(fp32, fp16, tensors)
+        value, name, count, alone = largest_value(fp32, fp16, tensors)
         passes = value <= LIMIT
         failed |= not passes
-        print(f"{size}: largest value {value:.1f} of {LIMIT:.0f} in {name}, {count} tensors, {len(tensors)} images: {'pass' if passes else 'FAIL'}", flush=True)
+        print(f"{size}: largest value {value:.1f} of {LIMIT:.0f} in {name}, {count} tensors, {len(tensors)} images, no twin: {alone}: {'pass' if passes else 'FAIL'}", flush=True)
     sys.exit(failed)
 
 
