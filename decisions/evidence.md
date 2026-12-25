@@ -10,3 +10,5 @@ accepted entry uses, or that a later measurement replaces, is in [historical.md]
 
 | # | Decision | Status |
 |---|----------|--------|
+| [37V2](entries/37V2-proposed-fp16-rule-on-a-gpu-ep.md) | A proposed rule for fp16 files on a GPU EP: 20 of 20 runs pass; the rule has no limit for a score, and one control with halved scores passes | evidence |
+| [2FS6](entries/2FS6-designed-fp16-comparison-rule.md) | The designed comparison rule for fp16 files on a GPU EP: 20 of 20 runs pass, and each control with halved scores fails | evidence |
