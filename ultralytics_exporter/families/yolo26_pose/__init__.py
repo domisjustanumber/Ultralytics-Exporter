@@ -1,5 +1,8 @@
 """The YOLO26 pose family: plain values for the export chain and the sidecar writer."""
 
+# The checkpoints have the datasets of the detect family: `train_args` names coco-pose.yaml and yolo26{size}-objv1-150.pt.
+from ultralytics_exporter.families.yolo26_detect import TRAINING_DATA as TRAINING_DATA
+
 MODEL_ID = "yolo26-coco17"
 TASK = "pose"
 # size: (checkpoint of the release v8.4.0 of ultralytics/assets, its SHA-256)
@@ -11,4 +14,41 @@ CHECKPOINTS = {
     "x": ("yolo26x-pose.pt", "08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d"),
 }
 
+DISPLAY_NAME = "YOLO26 Pose"
+ROLE = ["object_detector", "keypoint_detector"]
 SIDECAR_FOLDER = "detectors/keypoint_detectors/yolo26/coco17"
+OUTPUT_FIELDS = {
+    "fields": ["x1", "y1", "x2", "y2", "score", "class_index"],
+    "packed_keypoints": {"offset": 6, "components": ["x", "y", "score"]},
+}
+# The skeleton that the upstream `Annotator` draws (utils/plotting.py:425-445), as names.
+EDGES = [
+    ["left_ankle", "left_knee"],
+    ["left_knee", "left_hip"],
+    ["right_ankle", "right_knee"],
+    ["right_knee", "right_hip"],
+    ["left_hip", "right_hip"],
+    ["left_shoulder", "left_hip"],
+    ["right_shoulder", "right_hip"],
+    ["left_shoulder", "right_shoulder"],
+    ["left_shoulder", "left_elbow"],
+    ["right_shoulder", "right_elbow"],
+    ["left_elbow", "left_wrist"],
+    ["right_elbow", "right_wrist"],
+    ["left_eye", "right_eye"],
+    ["nose", "left_eye"],
+    ["nose", "right_eye"],
+    ["left_eye", "left_ear"],
+    ["right_eye", "right_ear"],
+    ["left_ear", "left_shoulder"],
+    ["right_ear", "right_shoulder"],
+]
+KEYPOINT = {
+    "estimator_type": "bottom_up",
+    "geometry": "2d",
+    "landmark_schema": "COCO17",
+    "point_names": [],  # The writer reads the names from the graph.
+    "skeletons": [{"name": "coco_17", "edges": EDGES}],
+    # The upstream predictor clamps each keypoint to the source image (utils/ops.py:845).
+    "decode": {"method": "coordinate", "clamp_keypoints": True},
+}

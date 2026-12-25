@@ -16,7 +16,7 @@ import onnx
 import yaml
 from skellytracker.core.model_spec.loader import load_sidecar
 
-SCHEMA_VERSION = "2.0.0-alpha.1"
+SCHEMA_VERSION = "2.0.0-alpha.2"
 BATCH = 3
 MIN_SCORE = 0.25  # `conf` of the upstream predictor (cfg/default.yaml)
 WEIGHTS_LICENSE = {
@@ -26,7 +26,7 @@ WEIGHTS_LICENSE = {
 
 
 def read_graph(path: Path) -> dict:
-    """The input, the output and the class names of an ONNX file with one input and one output."""
+    """The input, the output, the class names and the keypoint names of an ONNX file with one input and one output."""
     model = onnx.load(path)
     (graph_input,), (graph_output,) = model.graph.input, model.graph.output
 
@@ -37,13 +37,16 @@ def read_graph(path: Path) -> dict:
         # A symbolic dim has the value 0 here, and the shape check of `build_sidecar` refuses it.
         return [dim.dim_value for dim in value.type.tensor_type.shape.dim]
 
-    names = ast.literal_eval({p.key: p.value for p in model.metadata_props}["names"])
+    metadata = {p.key: p.value for p in model.metadata_props}
+    names = ast.literal_eval(metadata["names"])
     if sorted(names) != list(range(len(names))):
         raise ValueError(f"{path.name}: the class indices have a gap")
     return {
         "input": (graph_input.name, dtype(graph_input), shape(graph_input)),
         "output": (graph_output.name, dtype(graph_output), shape(graph_output)),
         "classes": [names[i] for i in range(len(names))],
+        # A pose graph names the keypoints of each class. A detect graph has no such key.
+        "points": ast.literal_eval(metadata.get("kpt_names", "{0: None}"))[0],
     }
 
 
@@ -106,6 +109,7 @@ def build_sidecar(family, folder: Path, version: str) -> dict:
                 "max_detections": output_shape[1],
             },
         },
+        **({"keypoint": family.KEYPOINT | {"point_names": first["points"]}} if first["points"] else {}),
         "sizes": {
             size: {
                 "input": {"shape": [-1, channels, height, width], "resize": {"target_size": [height, width]}},
@@ -140,7 +144,7 @@ def write_sidecar(family, root: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True, choices=["yolo26_detect"])
+    parser.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
     parser.add_argument("--root", required=True, type=Path)
     args = parser.parse_args()
     print(write_sidecar(importlib.import_module(f"ultralytics_exporter.families.{args.family}"), args.root))
