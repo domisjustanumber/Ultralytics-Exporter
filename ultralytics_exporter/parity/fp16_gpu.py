@@ -4,9 +4,8 @@
 
 The CPU EP calculates many nodes of an fp16 file in float32, so it does not show an overflow of float16. This check
 runs the images of `host.py prepare` through both precisions on each GPU EP and on the CPU EP. It compares the rows of
-the graph above MIN_SCORE, in model-input pixels, before the unprojection. It also gives the largest absolute value of
-the float tensors of the fp32 graph: a value above 65504 is an overflow in float16. The values inside a node, for
-example a sum, are not visible to it.
+the graph above MIN_SCORE, in model-input pixels, before the unprojection. `fp16_overflow.py` finds a value that is too
+large for float16.
 
 The exit code is 1 when a comparison is above LIMITS. The limits find a fault. They are not the gates of the parity run.
 """
@@ -14,19 +13,15 @@ The exit code is 1 when a comparison is above LIMITS. The limits find a fault. T
 import argparse
 import importlib
 import sys
-import tempfile
 from pathlib import Path
 
 import numpy as np
-import onnx
-from onnx import TensorProto, helper, numpy_helper
 from skellytracker.core.eps.session import build_session
 
 from ultralytics_exporter.parity.pairs import iou
 
 BATCH = 3
 MIN_SCORE = 0.25
-FLOAT16_MAX = 65504.0
 LIMITS = {"mean score shift": 0.01, "median box": 0.5, "median keypoint": 0.5, "score of a lost row": 0.05}
 
 
@@ -98,28 +93,6 @@ def faults(found: dict) -> list[str]:
     return above + ([] if found["finite"] else ["a value is not finite"])
 
 
-def largest_values(path: Path, tensors: np.ndarray) -> list[tuple[float, str]]:
-    """The largest absolute value of each float tensor of the graph over the images, from the largest down."""
-    model = onnx.shape_inference.infer_shapes(onnx.load(path))
-    known = {v.name: v.type.tensor_type.elem_type for v in [*model.graph.value_info, *model.graph.output]}
-    names = [name for node in model.graph.node for name in node.output if known.get(name) == TensorProto.FLOAT]
-    for index, name in enumerate(names):
-        model.graph.node.append(helper.make_node("Abs", [name], [f"abs_{index}"]))
-        model.graph.node.append(helper.make_node("ReduceMax", [f"abs_{index}"], [f"max_{index}"], keepdims=0))
-        model.graph.output.append(helper.make_tensor_value_info(f"max_{index}", TensorProto.FLOAT, []))
-    with tempfile.TemporaryDirectory() as folder:
-        probe = Path(folder) / "probe.onnx"
-        onnx.save(model, probe)
-        session, _ = build_session(probe, execution_provider="cpu")
-        wanted = [f"max_{index}" for index in range(len(names))]
-        source = session.get_inputs()[0].name
-        whole = len(tensors) // BATCH * BATCH
-        runs = [session.run(wanted, {source: tensors[i : i + BATCH]}) for i in range(0, whole, BATCH)]
-        del session
-    constants = [(float(np.abs(numpy_helper.to_array(t)).max()), t.name) for t in model.graph.initializer if t.data_type == TensorProto.FLOAT]
-    return sorted([*zip(np.max(np.array(runs, np.float64), axis=0).tolist(), names, strict=True), *constants], reverse=True)
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
@@ -148,9 +121,6 @@ def main() -> None:
             values = " | ".join(f"{name} {value:.4f}" for name, value in found.items() if isinstance(value, float))
             lost = ", ".join(f"{a:.4f} -> {b:.4f}" for a, b in found["lost"]) or "none"
             print(f"{size} {'/'.join(second)} against {'/'.join(first)}: rows {found['rows']} | {values} | one side only: {lost} | {problems or 'ok'}", flush=True)
-        values = largest_values(paths["fp32"], tensors)
-        print(f"{size} largest values, limit {FLOAT16_MAX:.0f}: " + ", ".join(f"{value:.1f} {name}" for value, name in values[:3]), flush=True)
-        bad += values[0][0] > FLOAT16_MAX
     sys.exit(1 if bad else 0)
 
 
