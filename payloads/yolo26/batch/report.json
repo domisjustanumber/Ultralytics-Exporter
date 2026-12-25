@@ -1,0 +1,1852 @@
+{
+  "tool": "skellytracker/tests/repo_tools/intake_gate.py batch",
+  "skellytracker_commit": "744be87d66801dc953b70cc0be8b537245fc4673",
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "onnx": "1.22.0",
+    "onnxruntime": "1.30.0"
+  },
+  "profile_id": "static-batch-v1",
+  "S": 3,
+  "v0": {
+    "result": "pass",
+    "missing": []
+  },
+  "v0b": {},
+  "tuples": [
+    {
+      "size": "l",
+      "precision": "fp16",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-l_b3_fp16.onnx",
+        "sha256": "9a5c145b29b151c41f201776a2db48a43dfd372559cc58daffee9d47e800082e"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-l_b1_fp16.onnx",
+        "sha256": "3ada573747c6e59952077afc6cabba9c83d9cde7e14dcda0210ebb8355e8fe70"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 630,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "l",
+      "precision": "fp16",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-l_b3_fp16.onnx",
+        "sha256": "9a5c145b29b151c41f201776a2db48a43dfd372559cc58daffee9d47e800082e"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-l_b2_fp16.onnx",
+        "sha256": "5a6bac39c7478889b03f05fd961a71d0f69c48f57c6fce6be36287cce086268d"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 630,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "l",
+      "precision": "fp16",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-l_b3_fp16.onnx",
+        "sha256": "9a5c145b29b151c41f201776a2db48a43dfd372559cc58daffee9d47e800082e"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-l_b6_fp16.onnx",
+        "sha256": "51ffeb659f6a018392e8edf99425ce548408732f8f8f826eeeec5fc5c3bac8bd"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 630,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "l",
+      "precision": "fp32",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-l_b3_fp32.onnx",
+        "sha256": "f9ecd1df35463acb551500da022d7a0ef819731701d0c3cf947e29a8cb1be45a"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-l_b1_fp32.onnx",
+        "sha256": "58b3f4a99d312b40f4a6a4365ee4c291022f6c517787f3538e8204931209a0f4"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 624,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "l",
+      "precision": "fp32",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-l_b3_fp32.onnx",
+        "sha256": "f9ecd1df35463acb551500da022d7a0ef819731701d0c3cf947e29a8cb1be45a"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-l_b2_fp32.onnx",
+        "sha256": "556a2dfddb95663606f7b75c3e949e8dc9b01917030f8ba1c9a64fc39aa098b4"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 624,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "l",
+      "precision": "fp32",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-l_b3_fp32.onnx",
+        "sha256": "f9ecd1df35463acb551500da022d7a0ef819731701d0c3cf947e29a8cb1be45a"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-l_b6_fp32.onnx",
+        "sha256": "a5d050c312cf76d3fc9e99e0b9e29df73027ccbc47abbdff3a427eb0eace7ec0"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 624,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "m",
+      "precision": "fp16",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-m_b3_fp16.onnx",
+        "sha256": "c99ee545ee10d31f5045961072d63f8dd425e8c0880c6339b914147069143644"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-m_b1_fp16.onnx",
+        "sha256": "68ec256378ec31340e39ce1135097330e7753fbff9cb1a3772757d9d3c30d9da"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 440,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "m",
+      "precision": "fp16",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-m_b3_fp16.onnx",
+        "sha256": "c99ee545ee10d31f5045961072d63f8dd425e8c0880c6339b914147069143644"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-m_b2_fp16.onnx",
+        "sha256": "fc93b568f8c586d0e078b77b70f198da59e0b0889b0637504efa3d6887959c94"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 440,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "m",
+      "precision": "fp16",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-m_b3_fp16.onnx",
+        "sha256": "c99ee545ee10d31f5045961072d63f8dd425e8c0880c6339b914147069143644"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-m_b6_fp16.onnx",
+        "sha256": "2f676738a8a35faba6d9109664295536fe95a94200d951a474a57a3dfe0f628c"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 440,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "m",
+      "precision": "fp32",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-m_b3_fp32.onnx",
+        "sha256": "dbac47281faf36b8e1b012f4a315ab87327883e3f58304a36c5f3b852312cc5b"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-m_b1_fp32.onnx",
+        "sha256": "87f82d2eaec60fdf48e7606f668f1bb30ff563a6ea8f53a7733f327f9719f7d5"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 434,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "m",
+      "precision": "fp32",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-m_b3_fp32.onnx",
+        "sha256": "dbac47281faf36b8e1b012f4a315ab87327883e3f58304a36c5f3b852312cc5b"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-m_b2_fp32.onnx",
+        "sha256": "972409e75b349daa5fa456fc5cd89a2d98929af3eee98fe48f646ee040bb49e4"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 434,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "m",
+      "precision": "fp32",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-m_b3_fp32.onnx",
+        "sha256": "dbac47281faf36b8e1b012f4a315ab87327883e3f58304a36c5f3b852312cc5b"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-m_b6_fp32.onnx",
+        "sha256": "f72287ca4b5a197682e7006137959be6610d976aeb929ec69e31772a3637dffb"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 434,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "n",
+      "precision": "fp16",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-n_b3_fp16.onnx",
+        "sha256": "d7211e091e42dce8c1a13cef6d72009afd993e315bb703b0a63402309190e7a5"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-n_b1_fp16.onnx",
+        "sha256": "24b44d3329ad07f711ac9151a6a0b1d36fc177e44400d8705835dfd000566e90"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 406,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "n",
+      "precision": "fp16",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-n_b3_fp16.onnx",
+        "sha256": "d7211e091e42dce8c1a13cef6d72009afd993e315bb703b0a63402309190e7a5"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-n_b2_fp16.onnx",
+        "sha256": "ae45dc7dab6595448ab4c457319ece92136b15c738ab861031bd28b6a05482c2"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 406,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "n",
+      "precision": "fp16",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-n_b3_fp16.onnx",
+        "sha256": "d7211e091e42dce8c1a13cef6d72009afd993e315bb703b0a63402309190e7a5"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-n_b6_fp16.onnx",
+        "sha256": "5885be7e7f2be1f2d2029f52c9bf074cf14f8576922c9fff00cc609af59212ad"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 406,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "n",
+      "precision": "fp32",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-n_b3_fp32.onnx",
+        "sha256": "038bf75947ff2d074064924c76c3cf718f664cdf4ca16edf3f1e3bf25b2c90c7"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-n_b1_fp32.onnx",
+        "sha256": "fd2868ee854366b59270e82518020b3eb37f08d39b1bf0961c9ab0c5a5837ca7"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 400,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "n",
+      "precision": "fp32",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-n_b3_fp32.onnx",
+        "sha256": "038bf75947ff2d074064924c76c3cf718f664cdf4ca16edf3f1e3bf25b2c90c7"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-n_b2_fp32.onnx",
+        "sha256": "484d1c63c33cd6af808d5470b1a7756ea8a05a955bbbeef6f35a45a4f53a026e"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 400,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "n",
+      "precision": "fp32",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-n_b3_fp32.onnx",
+        "sha256": "038bf75947ff2d074064924c76c3cf718f664cdf4ca16edf3f1e3bf25b2c90c7"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-n_b6_fp32.onnx",
+        "sha256": "a94fadf111725586a45993fdbe0d313139b464b560f043f29e8b4a96ec1b0829"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 400,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "s",
+      "precision": "fp16",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-s_b3_fp16.onnx",
+        "sha256": "627641bf16a0edf2100a02038f47dc6906ac10a9808ff5fb311f42a01c74ebc2"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-s_b1_fp16.onnx",
+        "sha256": "9f54cc6cb0f7ba4a3a3c2745a3be53d91a0a9be32b05e213d3d27bd8bbf908f1"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 406,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "s",
+      "precision": "fp16",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-s_b3_fp16.onnx",
+        "sha256": "627641bf16a0edf2100a02038f47dc6906ac10a9808ff5fb311f42a01c74ebc2"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-s_b2_fp16.onnx",
+        "sha256": "1e5fb6773b7bb06d347790e4a5cf38a71cb338e5931d54defeb6fccc54494deb"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 406,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "s",
+      "precision": "fp16",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-s_b3_fp16.onnx",
+        "sha256": "627641bf16a0edf2100a02038f47dc6906ac10a9808ff5fb311f42a01c74ebc2"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-s_b6_fp16.onnx",
+        "sha256": "e026ea295814ff06bb6f37331d734fea9b9e413bb3a206921393c8cbec537f50"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 406,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "s",
+      "precision": "fp32",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-s_b3_fp32.onnx",
+        "sha256": "0283e09a67280c4fd0e5b032bfe4024ee5906cdd96f043108650cfa2ccc05f89"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-s_b1_fp32.onnx",
+        "sha256": "51962ccdd74998597bd253bc379861e795bdb4f7cf680db09b7e27566a5437b9"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 400,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "s",
+      "precision": "fp32",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-s_b3_fp32.onnx",
+        "sha256": "0283e09a67280c4fd0e5b032bfe4024ee5906cdd96f043108650cfa2ccc05f89"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-s_b2_fp32.onnx",
+        "sha256": "1371063c343f618b8cb82f56532b9d6d481995d5e4b8b9ed86a1a6a4fb10e094"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 400,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "s",
+      "precision": "fp32",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-s_b3_fp32.onnx",
+        "sha256": "0283e09a67280c4fd0e5b032bfe4024ee5906cdd96f043108650cfa2ccc05f89"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-s_b6_fp32.onnx",
+        "sha256": "89f2b7e267b908e8387be05b1a3bceeabf651f402599f6db2a4f97a0d224fee1"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 400,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "x",
+      "precision": "fp16",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-x_b3_fp16.onnx",
+        "sha256": "0176612b8584297d6d5cebdd2d267d07d6b2a662c2bc35583f2662a818245f6d"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-x_b1_fp16.onnx",
+        "sha256": "880ed6fe034c8b7cc74647fe407dc22c8d1c49eb0ddfc0dc54d4dffb7e795d1d"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 630,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "x",
+      "precision": "fp16",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-x_b3_fp16.onnx",
+        "sha256": "0176612b8584297d6d5cebdd2d267d07d6b2a662c2bc35583f2662a818245f6d"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-x_b2_fp16.onnx",
+        "sha256": "5225b5693eaae2993b7854cbaf88880758416172b2610d95c97db7f5377d2059"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 630,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "x",
+      "precision": "fp16",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-x_b3_fp16.onnx",
+        "sha256": "0176612b8584297d6d5cebdd2d267d07d6b2a662c2bc35583f2662a818245f6d"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-x_b6_fp16.onnx",
+        "sha256": "77b8233b12288759e0e41cd36115ad89a482436dd97dceba459ceaf98baa12c2"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 630,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "x",
+      "precision": "fp32",
+      "target": 1,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-x_b3_fp32.onnx",
+        "sha256": "1205f4cf5695e1d950e076d342d26635395999c700c7e0eda00e86371dc0c89b"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-x_b1_fp32.onnx",
+        "sha256": "5e4a1b6b93d5c115dc4747b336448adab9e87948f344b54c71e45ec95d444c41"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 624,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                1,
+                300,
+                6
+              ],
+              "rows": 1,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "x",
+      "precision": "fp32",
+      "target": 2,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-x_b3_fp32.onnx",
+        "sha256": "1205f4cf5695e1d950e076d342d26635395999c700c7e0eda00e86371dc0c89b"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-x_b2_fp32.onnx",
+        "sha256": "e350503cb24e8dae65bd753621571370a5d16c6d38bfe03ee5a20c0b868ba2c9"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 624,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                2,
+                300,
+                6
+              ],
+              "rows": 2,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    },
+    {
+      "size": "x",
+      "precision": "fp32",
+      "target": 6,
+      "source": {
+        "file": "../../Ultralytics-Exporter-v2/exports/detectors/object_detectors/yolo26/yolo26-x_b3_fp32.onnx",
+        "sha256": "1205f4cf5695e1d950e076d342d26635395999c700c7e0eda00e86371dc0c89b"
+      },
+      "native": {
+        "file": "../../Ultralytics-Exporter-v2/exports/verification/yolo26/yolo26-x_b6_fp32.onnx",
+        "sha256": "dffb0824d3e468d54e03c83eec21e7e1fc4c1213e5ddcedcab250136e5fd9bf7"
+      },
+      "v1_counts": {
+        "inputs": 1,
+        "outputs": 1,
+        "value_info": 624,
+        "initializers": 4,
+        "metadata": 3
+      },
+      "v3": {
+        "result": "pass"
+      },
+      "v4_counts": {
+        "metadata": 1
+      },
+      "v5": {
+        "A": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "B": {
+          "pass": true,
+          "outputs": {
+            "output0": {
+              "shape": [
+                6,
+                300,
+                6
+              ],
+              "rows": 6,
+              "max_abs": 0.0,
+              "max_rel": 0.0
+            }
+          },
+          "empty": false
+        },
+        "result": "pass"
+      }
+    }
+  ],
+  "dynamic_check": [],
+  "batch_conversion": "converts",
+  "batch_conversion_reason": null
+}
