@@ -5,7 +5,7 @@ name = "ultralytics-export-env"
 version = "0.0.0"
 requires-python = "==3.13.18"
 dependencies = [
-    "ultralytics==8.4.257",
+    "ultralytics==8.4.234",
     "torch==2.15.0",
     "torchvision==0.29.2",
     "numpy==2.5.5",
@@ -16,6 +16,8 @@ dependencies = [
 
 [tool.uv]
 package = false
+# Each package of PyPI is at least 14 days old on 2026-12-25.
+exclude-newer = "2026-12-11T18:00:00Z"
 environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
 
 [[tool.uv.index]]

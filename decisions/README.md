@@ -20,10 +20,11 @@ These entries are `accepted`.
 | # | Decision | Status |
 |---|----------|--------|
 | [0001](entries/0001-decision-log-agents-md-and-private-data.md) | Decision log and its rules; `AGENTS.md` files hold the instructions; `plans/` is local; no private data | accepted |
-| [KR91](entries/KR91-scope-of-the-rebuild.md) | Scope of the rebuild: YOLO26 detect and pose, five sizes, fp32 and fp16, `ultralytics` 8.4.257; no upload and no PR | accepted |
+| [KR91](entries/KR91-scope-of-the-rebuild.md) | Scope of the rebuild: YOLO26 detect and pose, five sizes, fp32 and fp16, `ultralytics` 8.4.234; no upload and no PR | accepted |
 | [0D0B](entries/0D0B-kit-version-skipped-units-and-answers.md) | Kit version 1.0.0-alpha.0, the four skipped groups of units and the kit answers | accepted |
 | [7K2P](entries/7K2P-skellytracker-dependency-and-folders.md) | skellytracker from GitHub at one commit; package name, version 0.2.0 and folder names | accepted |
 | [6HPC](entries/6HPC-onnx-runtime-in-the-export-environment.md) | The upstream exporter makes both precisions; ONNX Runtime is pinned only in `export-env/` | accepted |
+| [NA0J](entries/NA0J-source-and-export-settings.md) | Upstream release at least 14 days old; opset 18, `max_det` 300, `min_score` 0.25; the export date stays; checkpoint hashes | accepted |
 
 ### Proposed
 

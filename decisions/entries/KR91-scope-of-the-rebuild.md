@@ -13,8 +13,9 @@
 3. The exported head is the one-to-one head, which needs no NMS. A graph gives at most 300
    detections. Shapes are static. The verification batches are 1, 2, 3 and 6. Only batch 3 is
    published. An fp16 file has float32 inputs and outputs.
-4. The upstream library is `ultralytics` 8.4.257, commit `d7226080395a72b10f3339a836d7ed26cb07f537`.
-   Use 8.4.184 only when the export of 8.4.257 shows a defect. Report the change before you make it.
+4. The upstream library is `ultralytics` 8.4.234, commit `f6f72e65c430e546eda64f0ba02f9ebfeca89905`
+   ([ADR-NA0J](NA0J-source-and-export-settings.md)). When its export shows a defect, stop and ask the
+   user.
 5. Upload nothing to Hugging Face. Test locally first.
 6. Open no issue, no spec PR and no model PR. The work of a family stops at the final ONNX files, the
    sidecar from the writer code, the parity proof and a `pack --dry-run` with no finding.

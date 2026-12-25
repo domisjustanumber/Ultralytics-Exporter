@@ -16,8 +16,9 @@
 
 - The user wants the published models to be the models that the upstream library makes.
 - The fp16 export of the upstream library imports `onnxruntime.transformers.float16`
-  ([`exporter.py:1380-1389`](https://github.com/ultralytics/ultralytics/blob/d7226080395a72b10f3339a836d7ed26cb07f537/ultralytics/engine/exporter.py#L1380-L1389)).
-- The upstream library also asks for `onnxruntime` in its fp32 export, because `simplify` is on by default.
+  ([`exporter.py:1338-1352`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/engine/exporter.py#L1338-L1352)).
+- The upstream library also asks for `onnxruntime` in its fp32 export, because `simplify` is on by default
+  ([`exporter.py:1247-1255`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/engine/exporter.py#L1247-L1255)).
 - The guide says that the exporter has no `onnxruntime*` dependency
   ([Environment](https://github.com/domisjustanumber/skellyspecs/blob/3d4fa6a97fed37bb2ad4e937dc3db4700326ac21/exporter-guide/features/environment.md)).
   It does not say if the rule applies to a second environment. This is a gap of the guide.
