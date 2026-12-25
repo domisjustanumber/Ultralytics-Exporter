@@ -455,7 +455,7 @@ wheels = [
 [[package]]
 name = "skellytracker"
 version = "2024.9.1019"
-source = { git = "https://github.com/domisjustanumber/skellytracker?rev=9c11ab838c7c5e075e475645b625a37ff889d86c#9c11ab838c7c5e075e475645b625a37ff889d86c" }
+source = { git = "https://github.com/domisjustanumber/skellytracker?rev=744be87d66801dc953b70cc0be8b537245fc4673#744be87d66801dc953b70cc0be8b537245fc4673" }
 dependencies = [
     { name = "beartype" },
     { name = "filelock" },
@@ -533,7 +533,7 @@ requires-dist = [
     { name = "numpy", specifier = "==2.5.5" },
     { name = "onnx", specifier = "==1.22.0" },
     { name = "pyyaml", specifier = "==6.0.3" },
-    { name = "skellytracker", git = "https://github.com/domisjustanumber/skellytracker?rev=9c11ab838c7c5e075e475645b625a37ff889d86c" },
+    { name = "skellytracker", git = "https://github.com/domisjustanumber/skellytracker?rev=744be87d66801dc953b70cc0be8b537245fc4673" },
 ]
 
 [package.metadata.requires-dev]

@@ -14,6 +14,12 @@ The steps, from the root of the repo. The list of images is `parity-images.yaml`
     (for each size) ultralytics_exporter.parity.upstream, in the environment of export-env/
     uv run python -m ultralytics_exporter.parity.host check --family yolo26_detect --root exports \\
         --image-list <file> --work temp/parity --out payloads/yolo26/parity
+
+`batch-inputs` writes input B of the batch-conversion check of the workflow: six preprocessed images for each size.
+Git does not track these files. After `prepare`:
+
+    uv run python -m ultralytics_exporter.parity.host batch-inputs --family yolo26_detect --root exports \\
+        --work temp/parity --out payloads/yolo26/batch/inputs
 """
 
 import argparse
@@ -29,10 +35,12 @@ import yaml
 from skellytracker.core.detectors import create_detector
 from skellytracker.core.detectors.generic.inference import run_batches
 from skellytracker.core.detectors.processing.pre.preprocess import BatchPreprocessor
+from skellytracker.core.model_spec.loader import load_sidecar
 
 from ultralytics_exporter.parity.pairs import compare, export_error
 
 REPO = Path(__file__).parents[2]
+BATCH_INPUTS = 6  # The items of input B: the largest verification batch.
 SEED = 0  # The manifest needs it. Each raw row is in the files, so no row is chosen with it.
 RAW_LIMIT = {"fp32": 0.05, "fp16": 1.0}
 # The standard set reaches no downscale, no scaled side with a fraction, and no image with no detection.
@@ -185,23 +193,39 @@ def check(family, root: Path, image_list: Path, work: Path, out: Path, sizes: li
     return failures
 
 
+def batch_inputs(family, root: Path, work: Path, out: Path) -> None:
+    with np.load(work / "images.npz") as file:
+        images = [file[key] for key in file.files[:BATCH_INPUTS]]
+    sidecar = load_sidecar(root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}.yaml", root)
+    out.mkdir(parents=True, exist_ok=True)
+    for size in sidecar.sizes:
+        tensors = BatchPreprocessor(sidecar, size, "fp32").preprocess(images)[0]
+        np.save(out / f"{size}.npy", tensors)
+        print(f"{size}: {tensors.dtype} {tensors.shape}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     steps = parser.add_subparsers(dest="step", required=True)
-    first, second = steps.add_parser("prepare"), steps.add_parser("check")
+    first, second, third = steps.add_parser("prepare"), steps.add_parser("check"), steps.add_parser("batch-inputs")
+    for step in (first, second, third):
+        step.add_argument("--work", required=True, type=Path)
     for step in (first, second):
         step.add_argument("--image-list", required=True, type=Path)
-        step.add_argument("--work", required=True, type=Path)
+    for step in (second, third):
+        step.add_argument("--family", required=True, choices=["yolo26_detect"])
+        step.add_argument("--root", required=True, type=Path)
+        step.add_argument("--out", required=True, type=Path)
     first.add_argument("--images", required=True, type=Path)
-    second.add_argument("--family", required=True, choices=["yolo26_detect"])
-    second.add_argument("--root", required=True, type=Path)
-    second.add_argument("--out", required=True, type=Path)
     second.add_argument("--sizes", nargs="+", default=list("nsmlx"), choices=list("nsmlx"))
     args = parser.parse_args()
     if args.step == "prepare":
         prepare(args.image_list, args.images, args.work)
         return
     family = importlib.import_module(f"ultralytics_exporter.families.{args.family}")
+    if args.step == "batch-inputs":
+        batch_inputs(family, args.root, args.work, args.out)
+        return
     if failures := check(family, args.root, args.image_list, args.work, args.out, args.sizes):
         sys.exit("\n".join(["PARITY FAILED", *failures]))
 
