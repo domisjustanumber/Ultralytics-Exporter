@@ -967,5 +967,23 @@
       },
       "published": false
     }
-  ]
+  ],
+  "batch_inputs": {
+    "script": "ultralytics_exporter/parity/host.py",
+    "images": [
+      "coco_000000000285",
+      "coco_000000000872",
+      "coco_000000000885",
+      "coco_000000001000",
+      "coco_000000001993",
+      "coco_000000028993"
+    ],
+    "sha256": {
+      "n.npy": "4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f",
+      "s.npy": "4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f",
+      "m.npy": "4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f",
+      "l.npy": "4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f",
+      "x.npy": "4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f"
+    }
+  }
 }

@@ -16,7 +16,8 @@ The steps, from the root of the repo. The list of images is `parity-images.yaml`
         --image-list <file> --work temp/parity --out payloads/yolo26/parity
 
 `batch-inputs` writes input B of the batch-conversion check of the workflow: six preprocessed images for each size.
-Git does not track these files. After `prepare`:
+Git does not track these files, because they are made from photos. The lineage record of the family gets the images
+and the SHA-256 of each file, so that a reviewer can make the same bytes. After `prepare`:
 
     uv run python -m ultralytics_exporter.parity.host batch-inputs --family yolo26_detect --root exports \\
         --work temp/parity --out payloads/yolo26/batch/inputs
@@ -25,6 +26,7 @@ Git does not track these files. After `prepare`:
 import argparse
 import hashlib
 import importlib
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -200,13 +202,20 @@ def check(family, root: Path, image_list: Path, work: Path, out: Path, sizes: li
 
 def batch_inputs(family, root: Path, work: Path, out: Path) -> None:
     with np.load(work / "images.npz") as file:
-        images = [file[key] for key in file.files[:BATCH_INPUTS]]
+        keys = file.files[:BATCH_INPUTS]
+        images = [file[key] for key in keys]
     sidecar = load_sidecar(root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}.yaml", root)
     out.mkdir(parents=True, exist_ok=True)
+    hashes = {}
     for size in sidecar.sizes:
         tensors = BatchPreprocessor(sidecar, size, "fp32").preprocess(images)[0]
         np.save(out / f"{size}.npy", tensors)
+        hashes[f"{size}.npy"] = sha256((out / f"{size}.npy").read_bytes())
         print(f"{size}: {tensors.dtype} {tensors.shape}")
+    path = root / "lineage" / f"{family.MODEL_ID}.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["batch_inputs"] = {"script": Path(__file__).relative_to(REPO).as_posix(), "images": keys, "sha256": hashes}
+    path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> None:
