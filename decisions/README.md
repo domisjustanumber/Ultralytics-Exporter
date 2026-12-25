@@ -25,6 +25,7 @@ These entries are `accepted`.
 | [6HPC](entries/6HPC-onnx-runtime-in-the-export-environment.md) | The upstream exporter makes both precisions; ONNX Runtime is pinned only in `export-env/` | accepted |
 | [NA0J](entries/NA0J-source-and-export-settings.md) | Upstream release at least 14 days old; opset 18, `max_det` 300, `min_score` 0.25; the export date stays; checkpoint hashes | accepted |
 | [Z5QY](entries/Z5QY-pose-keypoints-are-clamped.md) | The pose sidecar writes `clamp_keypoints: true`, as the upstream predictor clamps | accepted |
+| [EFW3](entries/EFW3-sort-the-nodes-of-fp16-files.md) | The exporter sorts the nodes of each fp16 file after the upstream export, and changes nothing else | accepted |
 
 ### Proposed
 

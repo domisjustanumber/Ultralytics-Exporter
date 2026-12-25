@@ -12,6 +12,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from ultralytics_exporter.export.node_order import sort_nodes
+
 IMAGE_SIZE = 640
 MAX_DETECTIONS = 300
 QUANTIZE = {"fp32": 32, "fp16": 16}
@@ -46,6 +48,8 @@ def export_one(family, size: str, precision: str, batch: int, checkpoints: Path,
             max_det=MAX_DETECTIONS,
             device="cpu",
         )
+        if precision == "fp16":
+            sort_nodes(Path(made))
         target = out / f"{family.MODEL_ID}-{size}_b{batch}_{precision}.onnx"
         os.replace(made, target)
     return target
