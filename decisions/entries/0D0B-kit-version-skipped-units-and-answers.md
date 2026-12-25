@@ -15,6 +15,8 @@
    PRs target `main`. The only module is `research/`. There is no other normative document.
 4. The allowlist of email addresses is empty.
 5. `target_branch` of `kit.toml` is `v2` until the branch lands.
+6. An agent can push `v2` without a question each time. A force-push, a PR and a change of `main` still
+   need the approval of the user.
 
 ## Reason
 
@@ -22,9 +24,8 @@
 
 ## Consequences
 
-- The coordinator session also relayed a permission to push the work branch without a question each
-  time. `AGENTS.md` keeps the stricter kit rule until the user confirms the permission in a session
-  of this repository.
+- Item 6 is less strict than the kit block `push-and-attribution` of `AGENTS.md`. The project rules of
+  `AGENTS.md` state it.
 
 ## Not repeated
 

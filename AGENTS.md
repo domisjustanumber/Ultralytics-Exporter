@@ -101,6 +101,8 @@ A blocked request fails the test.
 - Do not read the code of another branch of this repo or of another exporter. Work on `v2`.
 - `export-env/` alone pins `onnxruntime`, for the export of the upstream library
   ([ADR-6HPC](decisions/entries/6HPC-onnx-runtime-in-the-export-environment.md)).
+- You can push `v2` without a question each time. Never force-push it
+  ([ADR-0D0B](decisions/entries/0D0B-kit-version-skipped-units-and-answers.md)).
 Change only the code that your task needs.
 
 <!-- kit:kit-text -->
