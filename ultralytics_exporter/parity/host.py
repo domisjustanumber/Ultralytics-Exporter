@@ -43,13 +43,15 @@ REPO = Path(__file__).parents[2]
 BATCH_INPUTS = 6  # The items of input B: the largest verification batch.
 SEED = 0  # The manifest needs it. Each raw row is in the files, so no row is chosen with it.
 RAW_LIMIT = {"fp32": 0.05, "fp16": 1.0}
-# The standard set reaches no downscale, no scaled side with a fraction, and no image with no detection.
+# The standard set reaches no downscale, no scaled side with a fraction, and no image with no detection. For the sizes
+# m and l it also reaches no clamp on one side of an image: the crop cuts through persons.
 MADE = {
     "flat_gray": {"op": "flat", "size": [64, 48], "value": 114},
     "down_half": {"op": "resize", "from": ["coco_000000001000"], "size": [1280, 721]},  # height 360.5
     "down_above_half": {"op": "resize", "from": ["coco_000000000885"], "size": [1000, 667]},  # height 426.88
     "down_portrait_below_half": {"op": "resize", "from": ["coco_000000077460"], "size": [666, 1000]},  # width 426.24
     "up_below_half": {"op": "resize", "from": ["coco_000000292225"], "size": [500, 333]},  # height 426.24
+    "crop_bottom": {"op": "crop", "from": ["coco_000000064084"], "box": [0, 0, 640, 327]},
 }
 
 
@@ -73,6 +75,9 @@ def prepare(image_list: Path, folder: Path, work: Path) -> None:
         if recipe["op"] == "flat":
             width, height = recipe["size"]
             images[key] = np.full((height, width, 3), recipe["value"], np.uint8)
+        elif recipe["op"] == "crop":
+            x1, y1, x2, y2 = recipe["box"]
+            images[key] = images[recipe["from"][0]][y1:y2, x1:x2]
         else:
             images[key] = cv2.resize(images[recipe["from"][0]], recipe["size"], interpolation=cv2.INTER_AREA)
     work.mkdir(parents=True, exist_ok=True)
