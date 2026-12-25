@@ -31,7 +31,9 @@ LIMITS = {"mean score shift": 0.01, "median box": 0.5, "median keypoint": 0.5, "
 
 
 def run(path: Path, key: str, tensors: np.ndarray) -> np.ndarray:
-    session, _ = build_session(path, execution_provider=key)
+    session, report = build_session(path, execution_provider=key)
+    if report.used_ep != key or (key != "cpu" and report.cpu_nodes):
+        raise RuntimeError(f"{path.name}: asked for {key}, got {report.used_ep} with {report.cpu_nodes} nodes on the CPU EP")
     source = session.get_inputs()[0].name
     padded = np.concatenate([tensors, np.zeros((-len(tensors) % BATCH, *tensors.shape[1:]), tensors.dtype)])
     outputs = [session.run(None, {source: padded[i : i + BATCH]}) for i in range(0, len(padded), BATCH)]
