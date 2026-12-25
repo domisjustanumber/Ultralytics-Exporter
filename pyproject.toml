@@ -1,0 +1,30 @@
+[project]
+name = "ultralytics-exporter"
+version = "0.2.0"
+description = "Exports YOLO26 detect and pose models of ultralytics to ONNX files and sidecars for skellytracker"
+requires-python = "==3.13.18"
+# Each package that skellytracker also uses has its version in the uv.lock of the pinned commit.
+# skellytracker brings ONNX Runtime. Do not add an onnxruntime package.
+dependencies = [
+    "skellytracker",
+    "numpy==2.5.5",
+    "onnx==1.22.0",
+    "pyyaml==6.0.3",
+]
+
+[dependency-groups]
+dev = ["pytest==9.1.1", "pre-commit==4.7.0"]
+
+[tool.uv]
+# The lock covers the systems that skellytracker supports.
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
+
+[tool.uv.sources]
+skellytracker = { git = "https://github.com/domisjustanumber/skellytracker", rev = "76a96fe17732ebdcd45836c2fee7b4e7a1da25d6" }
+
+[tool.pytest.ini_options]
+testpaths = ["tools/tests"]
