@@ -1,6 +1,6 @@
 {
   "tool": "skellytracker/tests/repo_tools/intake_gate.py batch",
-  "skellytracker_commit": "744be87d66801dc953b70cc0be8b537245fc4673",
+  "skellytracker_commit": "e204e79634c0d425eaf224f480667b21955d4b88",
   "versions": {
     "python": "3.13.18",
     "numpy": "2.5.5",

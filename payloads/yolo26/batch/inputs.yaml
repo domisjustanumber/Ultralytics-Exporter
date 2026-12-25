@@ -1,0 +1,10 @@
+script:
+  repository: https://github.com/domisjustanumber/Ultralytics-Exporter
+  commit: 8bc2524aee3abbcca311ebd91c45db0182b5ef85
+  path: ultralytics_exporter/parity/host.py
+sha256:
+  n.npy: 4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f
+  s.npy: 4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f
+  m.npy: 4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f
+  l.npy: 4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f
+  x.npy: 4b4acc00aa1941b8acd317d040be4a2e32fe27c75fc09640216787372aed389f

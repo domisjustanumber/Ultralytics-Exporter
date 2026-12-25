@@ -24,7 +24,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-n_b2_fp32.onnx",
@@ -43,7 +43,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-n_b3_fp32.onnx",
@@ -62,7 +62,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-n_b6_fp32.onnx",
@@ -81,7 +81,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-n_b1_fp16.onnx",
@@ -110,7 +110,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-n_b2_fp16.onnx",
@@ -139,7 +139,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-n_b3_fp16.onnx",
@@ -168,7 +168,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-n_b6_fp16.onnx",
@@ -197,7 +197,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-s_b1_fp32.onnx",
@@ -216,7 +216,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-s_b2_fp32.onnx",
@@ -235,7 +235,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-s_b3_fp32.onnx",
@@ -254,7 +254,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-s_b6_fp32.onnx",
@@ -273,7 +273,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-s_b1_fp16.onnx",
@@ -302,7 +302,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-s_b2_fp16.onnx",
@@ -331,7 +331,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-s_b3_fp16.onnx",
@@ -360,7 +360,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-s_b6_fp16.onnx",
@@ -389,7 +389,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-m_b1_fp32.onnx",
@@ -408,7 +408,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-m_b2_fp32.onnx",
@@ -427,7 +427,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-m_b3_fp32.onnx",
@@ -446,7 +446,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-m_b6_fp32.onnx",
@@ -465,7 +465,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-m_b1_fp16.onnx",
@@ -494,7 +494,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-m_b2_fp16.onnx",
@@ -523,7 +523,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-m_b3_fp16.onnx",
@@ -552,7 +552,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-m_b6_fp16.onnx",
@@ -581,7 +581,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-l_b1_fp32.onnx",
@@ -600,7 +600,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-l_b2_fp32.onnx",
@@ -619,7 +619,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-l_b3_fp32.onnx",
@@ -638,7 +638,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-l_b6_fp32.onnx",
@@ -657,7 +657,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-l_b1_fp16.onnx",
@@ -686,7 +686,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-l_b2_fp16.onnx",
@@ -715,7 +715,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-l_b3_fp16.onnx",
@@ -744,7 +744,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-l_b6_fp16.onnx",
@@ -773,7 +773,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-x_b1_fp32.onnx",
@@ -792,7 +792,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-x_b2_fp32.onnx",
@@ -811,7 +811,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-x_b3_fp32.onnx",
@@ -830,7 +830,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-x_b6_fp32.onnx",
@@ -849,7 +849,7 @@
       "ir_version": 8,
       "graph_changes": [],
       "fp16_conversion": null,
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-x_b1_fp16.onnx",
@@ -878,7 +878,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-x_b2_fp16.onnx",
@@ -907,7 +907,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     },
     {
       "path": "detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-x_b3_fp16.onnx",
@@ -936,7 +936,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": true
     },
     {
       "path": "verification/yolo26-coco17/yolo26-coco17-x_b6_fp16.onnx",
@@ -965,7 +965,7 @@
         "called_by": "ultralytics",
         "io": "float32"
       },
-      "published": null
+      "published": false
     }
   ]
 }
