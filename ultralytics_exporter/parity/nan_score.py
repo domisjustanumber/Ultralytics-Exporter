@@ -9,10 +9,8 @@ and the results must be equal bit for bit. Run it from the root of the repo:
 """
 
 import argparse
-import os
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 
 import numpy as np
 
@@ -33,19 +31,10 @@ ROWS = np.array(
 
 
 def upstream(work: Path) -> np.ndarray:
-    config = (work / "ultralytics-config").resolve()
-    config.mkdir(parents=True, exist_ok=True)
-    os.environ.update(YOLO_OFFLINE="true", YOLO_AUTOINSTALL="false", YOLO_CONFIG_DIR=str(config))
-    import torch
-    from ultralytics.models.yolo.detect import DetectionPredictor
+    from ultralytics_exporter.parity.upstream import configure, decode_rows
 
-    predictor = DetectionPredictor(overrides={"task": "detect", "conf": MIN_SCORE, "max_det": 300, "device": "cpu"})
-    # `postprocess` reads only these values of the model and of the batch.
-    predictor.model = SimpleNamespace(end2end=True, names={i: str(i) for i in range(80)})
-    predictor.batch = (["crafted"],)
-    image = np.zeros((SIDE, SIDE, 3), np.uint8)
-    result = predictor.postprocess(torch.from_numpy(ROWS[None].copy()), torch.zeros(1, 3, SIDE, SIDE), [image])[0]
-    return result.boxes.data.numpy()
+    configure(work)
+    return decode_rows(ROWS, np.zeros((SIDE, SIDE, 3), np.uint8), MIN_SCORE)
 
 
 def host(root: Path) -> np.ndarray:

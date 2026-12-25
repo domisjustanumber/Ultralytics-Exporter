@@ -11,7 +11,9 @@ The gates come from the workflow page `parity.md` of skellyspecs, and each gate 
 The steps, from the root of the repo. The list of images is `parity-images.yaml` of the pinned skellyspecs:
 
     uv run python -m ultralytics_exporter.parity.host prepare --image-list <file> --images <val2017> --work temp/parity
-    (for each size) ultralytics_exporter.parity.upstream, in the environment of export-env/
+    (for each size) ultralytics_exporter.parity.upstream reference, in the environment of export-env/
+    uv run python -m ultralytics_exporter.parity.host raw --family yolo26_detect --root exports --work temp/parity
+    (for each size) ultralytics_exporter.parity.upstream decode, in the environment of export-env/
     uv run python -m ultralytics_exporter.parity.host check --family yolo26_detect --root exports \\
         --image-list <file> --work temp/parity --out payloads/yolo26/parity
 
@@ -33,6 +35,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import onnxruntime
 import yaml
 from skellytracker.core.detectors import create_detector
 from skellytracker.core.detectors.generic.inference import run_batches
@@ -42,6 +45,7 @@ from skellytracker.core.model_spec.loader import load_sidecar
 from ultralytics_exporter.parity.pairs import compare, export_error
 
 REPO = Path(__file__).parents[2]
+BATCH = 3
 BATCH_INPUTS = 6  # The items of input B: the largest verification batch.
 SEED = 0  # The manifest needs it. Each raw row is in the files, so no row is chosen with it.
 RAW_LIMIT = {"fp32": 0.05, "fp16": 1.0}
@@ -85,6 +89,26 @@ def prepare(image_list: Path, folder: Path, work: Path) -> None:
     work.mkdir(parents=True, exist_ok=True)
     np.savez(work / "images.npz", **images)
     print(f"{len(images)} images")
+
+
+def raw_values(family, root: Path, work: Path, sizes: list[str]) -> None:
+    """Run each ONNX file on the tensors of the upstream preprocessing, on the ONNX Runtime of skellytracker."""
+    options = onnxruntime.SessionOptions()
+    options.intra_op_num_threads = 1
+    for size in sizes:
+        with np.load(work / f"upstream-{size}.npz") as file:
+            keys = [name.removesuffix("__tensor") for name in file.files if name.endswith("__tensor")]
+            tensors = np.stack([file[f"{key}__tensor"] for key in keys])
+        padded = np.concatenate([tensors, np.zeros((-len(tensors) % BATCH, *tensors.shape[1:]), tensors.dtype)])
+        found = {}
+        for precision in RAW_LIMIT:
+            path = root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}-{size}_b{BATCH}_{precision}.onnx"
+            session = onnxruntime.InferenceSession(path, options, providers=["CPUExecutionProvider"])
+            source = session.get_inputs()[0].name
+            rows = np.concatenate([session.run(None, {source: padded[i : i + BATCH]})[0] for i in range(0, len(padded), BATCH)])
+            found |= {f"{key}__raw_{precision}": rows[index] for index, key in enumerate(keys)}
+        np.savez(work / f"raw-{size}.npz", **found)
+        print(f"raw {size}: {len(found)} results")
 
 
 def rows_of(boxes, scores, classes) -> np.ndarray:
@@ -172,9 +196,10 @@ def check(family, root: Path, image_list: Path, work: Path, out: Path, sizes: li
     out.mkdir(parents=True, exist_ok=True)
     failures, files = [], []
     for size in sizes:
-        with np.load(work / f"upstream-{size}.npz") as file:
-            upstream = dict(file)
-        torch_version, onnx_runtime = upstream["versions"].tolist()
+        upstream = {}
+        for name in ("upstream", "raw", "decoded"):
+            with np.load(work / f"{name}-{size}.npz") as file:
+                upstream |= dict(file)
         failures += [f"{size}: {problem}" for problem in check_branches(images, upstream)]
         for precision in RAW_LIMIT:
             arrays, item, problems = check_file(family, sidecar["source"]["version"], root, size, precision, images, upstream)
@@ -190,13 +215,13 @@ def check(family, root: Path, image_list: Path, work: Path, out: Path, sizes: li
         "commit": commit,
         "script": Path(__file__).relative_to(REPO).as_posix(),
         "upstream": {"library": "ultralytics", "version": "8.4.234"},
-        "onnx_runtime": onnx_runtime,
+        "onnx_runtime": onnxruntime.__version__,
         "seed": SEED,
         "images": dataset_images(image_list) + made,
         "files": files,
     }
     (out / "parity.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8", newline="\n")
-    print(f"torch {torch_version}, ONNX Runtime {onnx_runtime}, {len(images)} images")
+    print(f"torch {upstream['torch']}, ONNX Runtime {onnxruntime.__version__}, {len(images)} images")
     return failures
 
 
@@ -221,22 +246,27 @@ def batch_inputs(family, root: Path, work: Path, out: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     steps = parser.add_subparsers(dest="step", required=True)
-    first, second, third = steps.add_parser("prepare"), steps.add_parser("check"), steps.add_parser("batch-inputs")
-    for step in (first, second, third):
+    first, second, third, fourth = (steps.add_parser(name) for name in ("prepare", "check", "batch-inputs", "raw"))
+    for step in (first, second, third, fourth):
         step.add_argument("--work", required=True, type=Path)
     for step in (first, second):
         step.add_argument("--image-list", required=True, type=Path)
-    for step in (second, third):
+    for step in (second, third, fourth):
         step.add_argument("--family", required=True, choices=["yolo26_detect"])
         step.add_argument("--root", required=True, type=Path)
+    for step in (second, third):
         step.add_argument("--out", required=True, type=Path)
+    for step in (second, fourth):
+        step.add_argument("--sizes", nargs="+", default=list("nsmlx"), choices=list("nsmlx"))
     first.add_argument("--images", required=True, type=Path)
-    second.add_argument("--sizes", nargs="+", default=list("nsmlx"), choices=list("nsmlx"))
     args = parser.parse_args()
     if args.step == "prepare":
         prepare(args.image_list, args.images, args.work)
         return
     family = importlib.import_module(f"ultralytics_exporter.families.{args.family}")
+    if args.step == "raw":
+        raw_values(family, args.root, args.work, args.sizes)
+        return
     if args.step == "batch-inputs":
         batch_inputs(family, args.root, args.work, args.out)
         return
