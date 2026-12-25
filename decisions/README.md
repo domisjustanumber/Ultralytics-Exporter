@@ -23,6 +23,7 @@ These entries are `accepted`.
 | [KR91](entries/KR91-scope-of-the-rebuild.md) | Scope of the rebuild: YOLO26 detect and pose, five sizes, fp32 and fp16, `ultralytics` 8.4.257; no upload and no PR | accepted |
 | [0D0B](entries/0D0B-kit-version-skipped-units-and-answers.md) | Kit version 1.0.0-alpha.0, the four skipped groups of units and the kit answers | accepted |
 | [7K2P](entries/7K2P-skellytracker-dependency-and-folders.md) | skellytracker from GitHub at one commit; package name, version 0.2.0 and folder names | accepted |
+| [6HPC](entries/6HPC-onnx-runtime-in-the-export-environment.md) | The upstream exporter makes both precisions; ONNX Runtime is pinned only in `export-env/` | accepted |
 
 ### Proposed
 
@@ -31,7 +32,6 @@ These entries wait for a decision of the user. Section is the section or area of
 
 | # | Decision | Section | Status |
 |---|----------|---------|--------|
-| [6HPC](entries/6HPC-onnx-runtime-in-the-export-environment.md) | ONNX Runtime only in the export environment, for the upstream fp16 export | none | proposed |
 
 The entries that are `rejected`, `superseded by XXXX`, `absorbed into <path>#<anchor>`,
 `evidence; used by XXXX`, `evidence; replaced by XXXX` or `done` are in [historical.md](historical.md).

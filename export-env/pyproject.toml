@@ -1,0 +1,29 @@
+# The environment of the upstream library. Only the export and the upstream inference run here.
+# onnxruntime is here only for the export of the upstream library (decision 6HPC).
+[project]
+name = "ultralytics-export-env"
+version = "0.0.0"
+requires-python = "==3.13.18"
+dependencies = [
+    "ultralytics==8.4.257",
+    "torch==2.15.0",
+    "torchvision==0.29.2",
+    "numpy==2.5.5",
+    "onnx==1.22.0",
+    "onnxslim==0.1.99",
+    "onnxruntime==1.30.0",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# CPU wheels: the upstream exporter converts to fp16 only in a CPU export.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

@@ -99,6 +99,8 @@ A blocked request fails the test.
 - The user decides each graph change of the graph review.
 - Never put an image or an ONNX file in git or in a PR.
 - Do not read the code of another branch of this repo or of another exporter. Work on `v2`.
+- `export-env/` alone pins `onnxruntime`, for the export of the upstream library
+  ([ADR-6HPC](decisions/entries/6HPC-onnx-runtime-in-the-export-environment.md)).
 Change only the code that your task needs.
 
 <!-- kit:kit-text -->

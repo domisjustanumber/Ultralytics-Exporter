@@ -1,23 +1,29 @@
-# 6HPC — ONNX Runtime in the export environment
+# 6HPC — Ultralytics makes both precisions, with its own ONNX Runtime
 
-**Status:** proposed, 2026-12-25 (coordinator session; it waits for the user).
+**Status:** accepted, 2026-12-25 (user).
 
 ## Decision
 
-1. The project in `export-env/` can pin one `onnxruntime` version. It is a dependency of the fp16
-   export of the upstream library, and it has no other use.
-2. The root project declares no `onnxruntime*` package.
-3. No host check, no parity run and no placement check runs in the export environment.
-4. Each batch 3 file must load in the ONNX Runtime of skellytracker. The `batch` check shows this.
+1. The exporter of `ultralytics` makes each fp32 file and each fp16 file, with the tools that it uses.
+   This repository does not convert a file to fp16 itself.
+2. The project in `export-env/` pins one `onnxruntime` version. It is there only for the export of the
+   upstream library.
+3. The root project declares no `onnxruntime*` package.
+4. No host check, no parity run and no placement check runs in the export environment.
+5. Each batch 3 file must load in the ONNX Runtime of skellytracker. The `batch` check shows this.
 
 ## Reason
 
+- The user wants the published models to be the models that the upstream library makes.
 - The fp16 export of the upstream library imports `onnxruntime.transformers.float16`
   ([`exporter.py:1380-1389`](https://github.com/ultralytics/ultralytics/blob/d7226080395a72b10f3339a836d7ed26cb07f537/ultralytics/engine/exporter.py#L1380-L1389)).
+- The upstream library also asks for `onnxruntime` in its fp32 export, because `simplify` is on by default.
 - The guide says that the exporter has no `onnxruntime*` dependency
   ([Environment](https://github.com/domisjustanumber/skellyspecs/blob/3d4fa6a97fed37bb2ad4e937dc3db4700326ac21/exporter-guide/features/environment.md)).
   It does not say if the rule applies to a second environment. This is a gap of the guide.
 
-## Open work
+## Alternatives rejected
 
-[open-work.md](../open-work.md)
+- Export fp32 with the upstream library, and make fp16 with the ONNX Runtime of skellytracker. It has
+  the same converter, and one version is less work. But the fp16 file is then not a file of the
+  upstream exporter.

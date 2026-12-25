@@ -19,8 +19,9 @@
 6. Open no issue, no spec PR and no model PR. The work of a family stops at the final ONNX files, the
    sidecar from the writer code, the parity proof and a `pack --dry-run` with no finding.
 7. Make no accuracy report and no benchmark.
-8. A graph change with bit-identical outputs needs no question. The user decides each other graph
-   change.
+8. The published files are the files that the upstream exporter makes
+   ([ADR-6HPC](6HPC-onnx-runtime-in-the-export-environment.md)). The user decides each change to a
+   graph, also a change with bit-identical outputs.
 9. The EP keys of the fp16 placement check are `cuda` and `trt-rtx`.
 10. Nothing lands on `main` without the user.
 
