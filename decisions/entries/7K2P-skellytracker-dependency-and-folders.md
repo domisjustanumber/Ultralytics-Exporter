@@ -1,6 +1,6 @@
 # 7K2P — skellytracker dependency and folder names
 
-**Status:** accepted, 2026-12-25 (exporter guide, phase 1, step 7).
+**Status:** superseded by [V1CE](V1CE-scope-pins-and-folders.md), 2026-12-25.
 
 ## Decision
 

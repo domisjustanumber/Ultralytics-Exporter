@@ -1,6 +1,6 @@
 # KR91 — Scope of the rebuild
 
-**Status:** accepted, 2026-12-25 (user; the coordinator session relayed the scope and items 5 to 8).
+**Status:** superseded by [V1CE](V1CE-scope-pins-and-folders.md), 2026-12-25.
 
 ## Decision
 

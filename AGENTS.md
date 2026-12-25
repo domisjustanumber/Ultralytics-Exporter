@@ -144,7 +144,7 @@ expected results needs the agreement of the user.
 ## Sidecars
 
 Source: `exporter-guide/sidecars/README.md` of
-https://github.com/domisjustanumber/skellyspecs/tree/3d4fa6a97fed37bb2ad4e937dc3db4700326ac21
+https://github.com/domisjustanumber/skellyspecs/tree/313f98a30b2fea4b851b7b2a3ac95fb20c15a31d
 Do not change this section here. Copy it again when the source changes.
 
 - Each path below starts at the root of that repository. Read the files on GitHub at one commit, as
