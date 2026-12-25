@@ -27,4 +27,5 @@ environments = [
 skellytracker = { git = "https://github.com/domisjustanumber/skellytracker", rev = "9c11ab838c7c5e075e475645b625a37ff889d86c" }
 
 [tool.pytest.ini_options]
-testpaths = ["tools/tests"]
+testpaths = ["tools/tests", "tests"]
+pythonpath = ["."]
