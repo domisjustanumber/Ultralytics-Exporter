@@ -3,7 +3,7 @@
 The template is `model-sidecars/templates/model-intake.md` of skellyspecs at the commit in the header. Each link to
 the upstream code goes to the commit of the release 8.4.234.
 
-**Status: draft.** The verdict is `pending`: rows G6b and D11a are `unverified`.
+**Status: draft.** The verdict is `pending`: row D11a is `unverified`, and the parity run is `to run`.
 
 ## Header
 
@@ -12,11 +12,11 @@ the upstream code goes to the commit of the release 8.4.234.
 | Model (`model_id`) | `yolo26` |
 | Sizes | n, s, m, l, x |
 | Exporter repo | domisjustanumber/Ultralytics-Exporter |
-| Exporter commit | 61016b37696e281ff1f6c75d41a3313bd3ce0954 |
+| Exporter commit | 54b7ee63c944dd0f2825fc78a42a7ba44a9e2353 |
 | Upstream library and version | ultralytics 8.4.234 |
 | Upstream config | [`cfg/default.yaml`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/cfg/default.yaml), commit f6f72e65c430e546eda64f0ba02f9ebfeca89905 |
-| skellyspecs commit | 313f98a30b2fea4b851b7b2a3ac95fb20c15a31d |
-| skellytracker commit | 9c11ab838c7c5e075e475645b625a37ff889d86c |
+| skellyspecs commit | f02d7be6d41fcfb64e9e1d94dd5db006d1ab3d35 |
+| skellytracker commit | 744be87d66801dc953b70cc0be8b537245fc4673 |
 | Spec version | 2.0.0 |
 | Date | 2026-12-25 |
 
@@ -71,29 +71,29 @@ the upstream code goes to the commit of the release 8.4.234.
 
 | # | Property | Upstream evidence (file and line, or config key) | Section ID (the `id` in the section file's front matter) | Sidecar value | Verdict | What differs or what is missing |
 |---|---|---|---|---|---|---|
-| G1 | Input name | [`engine/exporter.py:1297`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/engine/exporter.py#L1297); graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)) |  | `images` | exact | — |
-| G2 | Input dtype | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)): FLOAT in all 40 files |  | `fp32: float32`, `fp16: float32` | exact | — |
-| G3 | Input layout | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)): [B, 3, 640, 640]; [`engine/predictor.py:201`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/engine/predictor.py#L201) | `not used` | `not used` | exact | — |
-| G4 | Input dims (batch, channels, height, width) for each size | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)): [B, 3, 640, 640] for each size |  | `shape: [-1, 3, 640, 640]` | exact | — |
-| G5 | Output: name, dtype and shape | [`engine/exporter.py:1272`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/engine/exporter.py#L1272); graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)): FLOAT, [B, 300, 6] for each size |  | `output0`, `output_shapes: [[3, 300, 6]]` | exact | — |
-| G6 | Batch of each file: a static `N`, or dynamic | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)): static 1, 2, 3 and 6 |  | `batch: 3` | exact | — |
-| G6a | Batch axis: dim 0 of each input and each output | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)): dim 0 of `images` and of `output0` | `not used` | `not used` | exact | — |
-| G6b | Batch conversion: the verdict of the batch-conversion check | `model_batch_convert` of the skellytracker commit in the header, batch 3 to 1, 2 and 6, each size and precision: difference 0 on seeded random input. This run is not the tool `batch`. | `batching.batch_conversion`, or `not used` | `batch_conversion: {profile_id: static-batch-v1}` | unverified | The tool `batch` must run. Its file `intake_gate.py` is not in the skellytracker commit in the header. |
-| G7 | I/O dtype for each precision: the input and every output | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)): FLOAT for the input and the output of each precision |  | float32 for each | exact | — |
-| G8 | Normalization inside the graph (Sub, Div or Mul near the input) | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)): the first node is Conv (fp32), or Cast and then Conv (fp16) |  | `unit_float` on the host | exact | — |
-| G9 | NMS or TopK inside the graph (near the outputs) | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py)): 2 TopK, no NonMaxSuppression; [`nn/modules/head.py:249-288`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/nn/modules/head.py#L249-L288) |  | `selection: none` | exact | — |
+| G1 | Input name | [`engine/exporter.py:1297`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/engine/exporter.py#L1297); graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)) |  | `images` | exact | — |
+| G2 | Input dtype | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)): FLOAT in all 40 files |  | `fp32: float32`, `fp16: float32` | exact | — |
+| G3 | Input layout | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)): [B, 3, 640, 640]; [`engine/predictor.py:201`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/engine/predictor.py#L201) | `not used` | `not used` | exact | — |
+| G4 | Input dims (batch, channels, height, width) for each size | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)): [B, 3, 640, 640] for each size |  | `shape: [-1, 3, 640, 640]` | exact | — |
+| G5 | Output: name, dtype and shape | [`engine/exporter.py:1272`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/engine/exporter.py#L1272); graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)): FLOAT, [B, 300, 6] for each size |  | `output0`, `output_shapes: [[3, 300, 6]]` | exact | — |
+| G6 | Batch of each file: a static `N`, or dynamic | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)): static 1, 2, 3 and 6 |  | `batch: 3` | exact | — |
+| G6a | Batch axis: dim 0 of each input and each output | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)): dim 0 of `images` and of `output0` | `not used` | `not used` | exact | — |
+| G6b | Batch conversion: the verdict of the batch-conversion check | The tool `batch`: the verdict `converts` ([`payloads/yolo26/batch/report.json`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/payloads/yolo26/batch/report.json)) | `batching.batch_conversion`, or `not used` | `batch_conversion: {profile_id: static-batch-v1}` | exact | — |
+| G7 | I/O dtype for each precision: the input and every output | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)): FLOAT for the input and the output of each precision |  | float32 for each | exact | — |
+| G8 | Normalization inside the graph (Sub, Div or Mul near the input) | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)): the first node is Conv (fp32), or Cast and then Conv (fp16) |  | `unit_float` on the host | exact | — |
+| G9 | NMS or TopK inside the graph (near the outputs) | graph read with onnx 1.22.0 (`read_graph` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py)): 2 TopK, no NonMaxSuppression; [`nn/modules/head.py:249-288`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/nn/modules/head.py#L249-L288) |  | `selection: none` | exact | — |
 | G9a | Parameters of the NMS inside the graph: IoU threshold, score threshold and row caps, compared with the upstream test config | [`nn/modules/head.py:263`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/nn/modules/head.py#L263): the graph has no IoU threshold and no score threshold. The cap is 300 rows. The default `max_det` of the predictor is 1000 ([`cfg/default.yaml:57`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/cfg/default.yaml#L57)), but this head gives 300 rows for the parity call. | `not used` | `not used` | exact | — |
 
 ### Family
 
 | # | Property | Upstream evidence (file and line, or config key) | Section ID (the `id` in the section file's front matter) | Sidecar value | Verdict | What differs or what is missing |
 |---|---|---|---|---|---|---|
-| F1 | `model_id` | [`ultralytics_exporter/families/yolo26_detect/__init__.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/families/yolo26_detect/__init__.py) |  | `yolo26` | exact | — |
+| F1 | `model_id` | [`ultralytics_exporter/families/yolo26_detect/__init__.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/families/yolo26_detect/__init__.py) |  | `yolo26` | exact | — |
 | F2 | `role`: `object_detector`, `keypoint_detector`, or both | [`models/yolo/detect/predict.py:189-202`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/models/yolo/detect/predict.py#L189-L202) |  | `[object_detector]` | exact | — |
-| F3 | Sizes, and what differs between them | The checkpoint names yolo26n.pt to yolo26x.pt of the release v8.4.0 of ultralytics/assets; [`exports/lineage/yolo26.json`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/exports/lineage/yolo26.json) |  | `n`, `s`, `m`, `l`, `x` | exact | — |
+| F3 | Sizes, and what differs between them | The checkpoint names yolo26n.pt to yolo26x.pt of the release v8.4.0 of ultralytics/assets; [`exports/lineage/yolo26.json`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/exports/lineage/yolo26.json) |  | `n`, `s`, `m`, `l`, `x` | exact | — |
 | F4 | One contract for all sizes: channel order, normalization, resize method, output semantics, selection mode, NMS parameters, classes | One predictor class for each size; `build_sidecar` refuses files with a different input, output or class list |  | one top level | exact | — |
-| F5 | ONNX file names: `{model_id}-{size}_b{batch}_{precision}.onnx`, where `{batch}` is `batching.batch`, or `{model_id}-{size}_{precision}.onnx` for the batch `dynamic` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | `yolo26-{size}_b3_{precision}.onnx` | exact | — |
-| F6 | `display_name` (required) | [`ultralytics_exporter/families/yolo26_detect/__init__.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/families/yolo26_detect/__init__.py) |  | `YOLO26` | exact | — |
+| F5 | ONNX file names: `{model_id}-{size}_b{batch}_{precision}.onnx`, where `{batch}` is `batching.batch`, or `{model_id}-{size}_{precision}.onnx` for the batch `dynamic` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | `yolo26-{size}_b3_{precision}.onnx` | exact | — |
+| F6 | `display_name` (required) | [`ultralytics_exporter/families/yolo26_detect/__init__.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/families/yolo26_detect/__init__.py) |  | `YOLO26` | exact | — |
 
 ### Preprocessing
 
@@ -155,7 +155,7 @@ the upstream code goes to the commit of the release 8.4.234.
 
 | # | Property | Upstream evidence (file and line, or config key) | Section ID (the `id` in the section file's front matter) | Sidecar value | Verdict | What differs or what is missing |
 |---|---|---|---|---|---|---|
-| LC1 | The `license` mapping and its keys: `model` and `training_data`, and `training_data_unknown_reason` only with `training_data: unknown` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | `model` and `training_data` | exact | — |
+| LC1 | The `license` mapping and its keys: `model` and `training_data`, and `training_data_unknown_reason` only with `training_data: unknown` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | `model` and `training_data` | exact | — |
 | LC2 | License of the weights | The key `license` of each checkpoint: `AGPL-3.0 (https://ultralytics.com/license)`; [LICENSE](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/LICENSE). Ultralytics also sells an Enterprise license. |  | `AGPL-3.0-only` | exact | The upstream writes `AGPL-3.0` and no "or later". SPDX deprecated that id. |
 | LC3 | The datasets of the training run | `train_args.data` of each checkpoint: coco.yaml; [training recipe](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/docs/en/guides/yolo26-training-recipe.md#L21) |  | COCO 2017 (train2017), `use: training` | exact | — |
 | LC4 | The datasets of each checkpoint that the training started from | `train_args.model` of each checkpoint: yolo26{size}-objv1-150.pt; [training recipe](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/docs/en/guides/yolo26-training-recipe.md#L34). `distill_model` is not set. |  | Objects365 v1, `use: pretraining` | exact | — |
@@ -166,20 +166,20 @@ the upstream code goes to the commit of the release 8.4.234.
 
 | # | Property | Evidence (exporter code that writes the value) | Section ID (the `id` in the section file's front matter) | Sidecar value | Verdict | What differs or what is missing |
 |---|---|---|---|---|---|---|
-| Y1 | `batching.batch` is the int `3`, the int `1` or the string `dynamic`, once for the sidecar | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | `batch: 3` | exact | — |
-| Y2 | `schema_version` is the open target as a quoted string, for example `"2.0.0-alpha.1"` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | `"2.0.0-alpha.1"` | exact | — |
-| Y3 | Each size contains only `input.shape`, `input.resize.target_size`, `onnx` and `score_map` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | only these keys | exact | — |
-| Y4 | No `null` values | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | no `null` | exact | — |
-| Y5 | Each `$ref` path resolves and stays inside `{sidecar_root}` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | no `$ref`, no `base` | exact | — |
-| Y6 | Each key is a key that the spec defines | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | only keys of the spec | exact | — |
-| Y7 | A top-level `source`; a `sha256` on every `$ref` and every `filename` artifact; UTF-8 without BOM; LF line endings | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | `source`, `sha256`, UTF-8, LF | exact | — |
+| Y1 | `batching.batch` is the int `3`, the int `1` or the string `dynamic`, once for the sidecar | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | `batch: 3` | exact | — |
+| Y2 | `schema_version` is the open target as a quoted string, for example `"2.0.0-alpha.1"` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | `"2.0.0-alpha.1"` | exact | — |
+| Y3 | Each size contains only `input.shape`, `input.resize.target_size`, `onnx` and `score_map` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | only these keys | exact | — |
+| Y4 | No `null` values | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | no `null` | exact | — |
+| Y5 | Each `$ref` path resolves and stays inside `{sidecar_root}` | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | no `$ref`, no `base` | exact | — |
+| Y6 | Each key is a key that the spec defines | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | only keys of the spec | exact | — |
+| Y7 | A top-level `source`; a `sha256` on every `$ref` and every `filename` artifact; UTF-8 without BOM; LF line endings | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | `source`, `sha256`, UTF-8, LF | exact | — |
 
 ### Path in the storage layout
 
 | # | Property | Evidence (exporter code that writes the file) | Section ID (the `id` in the section file's front matter) | Sidecar value | Verdict | What differs or what is missing |
 |---|---|---|---|---|---|---|
-| L1 | Sidecar path: `<export root>/detectors/object_detectors/{family}/{model_id}.yaml` for the `role` `[object_detector]`, where `{family}` is the `model_id`; or `<export root>/detectors/keypoint_detectors/{family}/{group}/{model_id}.yaml` for a `role` with `keypoint_detector`, also with both roles | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |  | `exports/detectors/object_detectors/yolo26/yolo26.yaml` | exact | — |
-| L2 | The ONNX files are in the same folder as the sidecar | [`ultralytics_exporter/export/finalize.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/export/finalize.py) |  | same folder | exact | — |
+| L1 | Sidecar path: `<export root>/detectors/object_detectors/{family}/{model_id}.yaml` for the `role` `[object_detector]`, where `{family}` is the `model_id`; or `<export root>/detectors/keypoint_detectors/{family}/{group}/{model_id}.yaml` for a `role` with `keypoint_detector`, also with both roles | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |  | `exports/detectors/object_detectors/yolo26/yolo26.yaml` | exact | — |
+| L2 | The ONNX files are in the same folder as the sidecar | [`ultralytics_exporter/export/finalize.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/export/finalize.py) |  | same folder | exact | — |
 
 ### Steps outside the model contract
 
@@ -191,20 +191,19 @@ the upstream code goes to the commit of the release 8.4.234.
 
 | Item | Value |
 |---|---|
-| Sidecar file | [`exports/detectors/object_detectors/yolo26/yolo26.yaml`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/exports/detectors/object_detectors/yolo26/yolo26.yaml) |
-| Exporter code that writes it | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/sidecar/writer.py) |
+| Sidecar file | [`exports/detectors/object_detectors/yolo26/yolo26.yaml`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/exports/detectors/object_detectors/yolo26/yolo26.yaml) |
+| Exporter code that writes it | `build_sidecar` and `write_sidecar` of [`ultralytics_exporter/sidecar/writer.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/sidecar/writer.py) |
 | Is the file tracked in git? | yes |
 | Export command | `uv run python -m ultralytics_exporter.sidecar.writer --family yolo26_detect --root exports` |
 | Differences from the spec reference example of the same family | The spec has no file for this example: ADR-NBG2 removed it |
-| Rows that are `unverified` | G6b, D11a. The draft uses the value that we expect. |
+| Rows that are `unverified` | D11a. The draft uses the value that we expect. |
 
 **Draft.** none
 
 ## Validation checklist
 
 `write_sidecar` calls `load_sidecar` of the skellytracker commit in the header. It runs `check_sidecar`. The front
-matter of each of these sections says `validate: implemented`. The result of `V-common.batch_conversion-1` to `-3`
-is provisional (row G6b).
+matter of each of these sections says `validate: implemented`.
 
 | Group | Rule ID | Result | How checked |
 |---|---|---|---|
@@ -238,39 +237,41 @@ The ONNX host is the skellytracker package at the commit in the header. The expo
 this bundle has no `vector-runs.yaml`.
 
 **Parity result.** The result is `to run`. The numbers below are a trial run on 2026-12-25 with the same ONNX files.
-The script had no commit at that time, so they are not evidence. The run was on Windows 11, x86-64, on the CPU EP,
+They are not evidence: the official run waits for the ruling of row D11a.
+The numbers are of the run with the skellytracker commit in the header. An earlier run with the commit
+9c11ab838c7c5e075e475645b625a37ff889d86c and without `crop_bottom` had the same two failures. The run was on Windows 11, x86-64, on the CPU EP,
 with one thread for each session, one time.
 
 | Item | Value |
 |---|---|
 | Gates, set before the run | Pass gates of `parity.md`. Input tensor: equal. Raw value: 0.05 (fp32), 1.0 (fp16). Final box and score: the export error of the same size and precision, with no margin. A row of only one side: its score is within the score limit of `min_score`. |
-| Test images | The 13 images of `parity-images.yaml`: landscape, portrait, square, odd gap, and an upscale with no fraction. Made images: `flat_gray` (no detection), `down_half` (downscale, height 360.5), `down_above_half` (426.88), `down_portrait_below_half` (426.24), `up_below_half` (upscale, 426.24). The script checks that a box touches each side of an image (the clamp). |
-| Branches that no real image reaches | A tie at the threshold: the vector case `threshold-is-strict` of `post.object.selection.none`. A class gap: not used, because no name is `null`. A class index outside [0, 80): the graph calculates the index modulo 80 ([`nn/modules/head.py:288`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/nn/modules/head.py#L288)). A score that is NaN: the committed check [`ultralytics_exporter/parity/nan_score.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/parity/nan_score.py) sends crafted rows through the upstream predictor and through skellytracker. Result: equal bit for bit, and both drop each NaN row. |
+| Test images | The 13 images of `parity-images.yaml`: landscape, portrait, square, odd gap, and an upscale with no fraction. Made images: `flat_gray` (no detection), `down_half` (downscale, height 360.5), `down_above_half` (426.88), `down_portrait_below_half` (426.24), `up_below_half` (upscale, 426.24), `crop_bottom` (a crop through persons: without it, no box touches the bottom side for m or the left side for l). The script checks for each size that a box touches each side of an image (the clamp). |
+| Branches that no real image reaches | A tie at the threshold: the vector case `threshold-is-strict` of `post.object.selection.none`. A class gap: not used, because no name is `null`. A class index outside [0, 80): the graph calculates the index modulo 80 ([`nn/modules/head.py:288`](https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/ultralytics/nn/modules/head.py#L288)). A score that is NaN: the committed check [`ultralytics_exporter/parity/nan_score.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/parity/nan_score.py) sends crafted rows through the upstream predictor and through skellytracker. Result: equal bit for bit, and both drop each NaN row. |
 | Upstream reference | ultralytics 8.4.234, torch 2.15.0+cpu: `predict(image, imgsz=640, rect=False, nms=False, conf=0.25, max_det=300)`. The script checks that the end-to-end head ran. |
-| Export error | Final quantity, box in model-input px and score. fp32: n 0.000305, 0.000029; s 0.000336, 0.000088; m 0.000351, 0.000043; l 0.000128, 0.000042; x 0.001160, 0.000012. fp16: n 1.041138, 0.020917; s 0.259644, 0.012358; m 0.491760, 0.042736; l 0.340881, 0.035437; x 0.297485, 0.019880. |
+| Export error | Final quantity, box in model-input px and score. fp32: n 0.000305, 0.000029; s 0.000366, 0.000088; m 0.000351, 0.000043; l 0.000183, 0.000042; x 0.001160, 0.000012. fp16: n 1.041138, 0.020917; s 0.259644, 0.012358; m 0.491760, 0.042736; l 0.498535, 0.035437; x 0.297485, 0.019880. |
 | Preprocessed input | maximum absolute difference 0 for each image |
 | Raw output | Largest difference 0 px for the boxes and 0 for the scores, each size and precision. One `raw_limit` applies to boxes and scores, because they are in one output. |
 | Row count for each image | Equal, except fp16 m on `coco_000000064084` (one row: 0.2687 in the upstream, 0.2260 in the export) and fp16 l on `coco_000000028993` (one row: 0.2506 and 0.2498). In both, `min_score` drops the row of the export. |
-| Boxes, scores and classes | Box in model-input px. fp16: equal to the export error for each size, and the score is within the limit. fp32: equal to the export error for n, s and x. m: 0.000366, above 0.000351. l: 0.000185, above 0.000128. |
+| Boxes, scores and classes | Box in model-input px. fp16: equal to the export error for each size, and the score is within the limit. fp32: equal to the export error for n, s and x. m: 0.000366, above 0.000351. l: 0.000185, above 0.000183. |
 | Keypoints and keypoint scores | not used |
 | Final outputs of another role | not used |
 | Result | to run. The trial fails for fp32 m and l (row D11a). |
-| Script path in the exporter repo | [`ultralytics_exporter/parity/host.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/parity/host.py), [`ultralytics_exporter/parity/upstream.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/parity/upstream.py) |
-| Exporter commit of the script | 61016b37696e281ff1f6c75d41a3313bd3ce0954 |
+| Script path in the exporter repo | [`ultralytics_exporter/parity/host.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/parity/host.py), [`ultralytics_exporter/parity/upstream.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/parity/upstream.py) |
+| Exporter commit of the script | 54b7ee63c944dd0f2825fc78a42a7ba44a9e2353 |
 | Command | in the docstring of `host.py` |
 
 ## Batch conversion check
 
 | Item | Value |
 |---|---|
-| Verdict | to run |
+| Verdict | converts |
 | Forced fallback form | `null` |
 | No static graph | `null` |
-| Reason, for `to run` | No reason of the list applies: the skellytracker commit in the header does not hold `intake_gate.py` |
-| Failed tuples | none known |
+| Reason, for `to run` | `null` |
+| Failed tuples | none of 30. The largest difference is 0, for input A and input B. |
 | Published batch form | b3 |
 | Dynamic check (V6) | not used |
-| Command and versions | to run |
+| Command and versions | `intake_gate.py batch` of the skellytracker commit in the header, onnx 1.22.0, onnxruntime 1.30.0. `tools/skellyspecs_pin.py check --exact`: `../skellyspecs agrees with f02d7be6d41fcfb64e9e1d94dd5db006d1ab3d35`. `batch-inputs` of [`ultralytics_exporter/parity/host.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/parity/host.py) writes input B. Git does not hold input B, because it is made from photos. |
 
 **Opset and GPU placement.**
 
@@ -280,7 +281,7 @@ with one thread for each session, one time.
 | Newest opset that both support | 20: the limit of the TorchScript exporter of torch 2.15.0 |
 | Reason for an older opset | The upstream exporter selects 18, and the user keeps it. The upstream code says that the CUDA provider runs some nodes of opset 19 and higher on the CPU. |
 | Nodes on the CPU EP for each fp16 file | 0 for each size at batch 3, on `cuda` and on `trt-rtx` |
-| How you got the counts | [`ultralytics_exporter/parity/placement.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/61016b37696e281ff1f6c75d41a3313bd3ce0954/ultralytics_exporter/parity/placement.py) on an RTX 3070, driver 610.88, ONNX Runtime 1.30.0, `cuda` 0.2.0, `trt-rtx` 0.5.0 |
+| How you got the counts | [`ultralytics_exporter/parity/placement.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/54b7ee63c944dd0f2825fc78a42a7ba44a9e2353/ultralytics_exporter/parity/placement.py) on an RTX 3070, driver 610.88, ONNX Runtime 1.30.0, `cuda` 0.2.0, `trt-rtx` 0.5.0 |
 
 ## Proposals and reference files
 
@@ -293,9 +294,9 @@ with one thread for each session, one time.
 | Item | Value |
 |---|---|
 | Verdict | pending |
-| Batch conversion | to run |
-| Reason | Each model property has a sidecar value, but the tool `batch` did not run and the final gate needs a ruling. |
-| Missing evidence and runs | G6b: the tool `batch`. D11a: the ruling on the float32 arithmetic of the upstream. Then the parity run with the committed script. |
+| Batch conversion | converts |
+| Reason | Each model property has a sidecar value, but the final gate needs a ruling. |
+| Missing evidence and runs | D11a: the ruling on the float32 arithmetic of the upstream. Then the parity run with the committed script. |
 | `out of scope` rows to tell the user | X1 |
 | Spec defects that you found and did not propose | Workflow: one `raw_limit` for an output that holds boxes and scores. Workflow: `final_limit` has no text for a row that the export error moves across `min_score`. |
 | Notes and questions to the maintainer | The fp16 files calculate the boxes in float16. The boxes differ from the upstream by about 0.12 px in the median, and by at most 1.04 px (n). |
