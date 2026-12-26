@@ -1,11 +1,11 @@
-"""Compare the fp16 files with the fp32 files on each GPU EP, with real images. It uses the GPU:
+"""Compare the fp16 files with the fp32 files on each deciding EP, with real images. It uses the GPU:
 
     uv run python -m ultralytics_exporter.parity.fp16_gpu --family yolo26_detect --root exports --work temp/parity
 
-The rule is "Opset and GPU placement" of `validation-and-publishing.md` of skellyspecs (its ADR-V59Y). The inputs are the
+The rule is "Opset and GPU placement" of `validation-and-publishing.md` of skellyspecs (its ADR-V59Y and ADR-A1C0). The inputs are the
 images of `host.py prepare`. The rows of the graph are the decode of the two sidecars before the unprojection: the
 selection is `none`, so the decode keeps each row above MIN_SCORE, in model-input pixels. The clamp and the class map come
-later. All inputs of one file on one EP count together.
+later. All inputs of one file on one EP count together. The reference of the lost inputs is the fp32 file on the CPU EP.
 
 The exit code is 1 when a file fails on an EP. `fp16_overflow.py` finds a fault that changes few values.
 """
@@ -28,7 +28,7 @@ MIN_IOU, MOVE, DIAGONAL = 0.9, 1.0, 0.01  # a box; px, for a box and a keypoint;
 
 def run(path: Path, key: str, tensors: np.ndarray) -> np.ndarray:
     session, report = build_session(path, execution_provider=key)
-    if report.used_ep != key or report.cpu_nodes:
+    if report.used_ep != key or (key != "cpu" and report.cpu_nodes):
         raise RuntimeError(f"{path.name}: asked for {key}, got {report.used_ep} with {report.cpu_nodes} nodes on the CPU EP")
     source = session.get_inputs()[0].name
     padded = np.concatenate([tensors, np.zeros((-len(tensors) % BATCH, *tensors.shape[1:]), tensors.dtype)])
@@ -45,6 +45,12 @@ def pair(first: np.ndarray, second: np.ndarray) -> list[tuple[int, int, float]]:
         pairs.append((int(a), int(b), float(overlap[a, b])))
         overlap[a], overlap[:, b] = 0.0, 0.0
     return pairs
+
+
+def lost_inputs(reference: np.ndarray, other: np.ndarray) -> int:
+    """The count of the inputs with only finite values in `reference` and a value in `other` that is not finite."""
+    finite = [np.isfinite(rows).all(axis=(1, 2)) for rows in (reference, other)]
+    return int((finite[0] & ~finite[1]).sum())
 
 
 def compare(reference: np.ndarray, other: np.ndarray) -> dict:
@@ -95,9 +101,12 @@ def main() -> None:
     for size in args.sizes:
         paths = {p: args.root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}-{size}_b{BATCH}_{p}.onnx" for p in ("fp32", "fp16")}
         rows = {(p, key): run(paths[p], key, tensors) for key in args.eps for p in paths}
+        rows["fp32", "cpu"] = run(paths["fp32"], "cpu", tensors)
         np.savez(args.work / f"fp16-gpu-{family.MODEL_ID}-{size}.npz", **{f"{p}_{key}": value for (p, key), value in rows.items()})
         for key in args.eps:
             found = compare(rows["fp32", key], rows["fp16", key])
+            found["lost inputs"] = lost_inputs(rows["fp32", "cpu"], rows["fp16", key])
+            found["passes"] &= not found["lost inputs"]
             bad += not found["passes"]
             print(f"{size} {key}: {found}", flush=True)
     sys.exit(1 if bad else 0)

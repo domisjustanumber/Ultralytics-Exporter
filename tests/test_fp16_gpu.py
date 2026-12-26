@@ -1,6 +1,6 @@
 import numpy as np
 
-from ultralytics_exporter.parity.fp16_gpu import compare
+from ultralytics_exporter.parity.fp16_gpu import compare, lost_inputs
 
 ROWS = np.array([[[0, 0, 10, 10, 0.9, 0], [50, 50, 90, 90, 0.52, 0], [200, 0, 240, 40, 0.26, 1], [0, 200, 9, 209, 0.01, 2]]], np.float32)
 # One object of 300 x 400 px (a diagonal of 500 px), with 10 keypoints at one place.
@@ -51,3 +51,10 @@ def test_a_score_mean_above_the_limit_and_no_pair_fail():
     halved[..., 8::3] += 0.06
     assert not compare(POSE, halved)["passes"]
     assert not compare(ROWS[:, 3:], ROWS[:, 3:])["passes"]
+
+
+def test_an_input_is_lost_only_when_the_reference_is_finite_and_the_other_file_is_not():
+    three = np.concatenate([ROWS] * 3)
+    other, reference = three.copy(), three.copy()
+    other[0, 3, 0], other[1, 0, 4], reference[1, 2, 2] = np.inf, np.nan, np.nan
+    assert (lost_inputs(three, three), lost_inputs(three, other), lost_inputs(reference, other)) == (0, 2, 1)
