@@ -30,6 +30,7 @@ writer and the parity code.
 | `ultralytics_exporter/` | The Python package: `families/` holds the plain values of each family, `export/` holds the export chain, `sidecar/` holds the sidecar writer (its command is in the docstring of `writer.py`), `parity/` holds the parity run, the check of NaN scores and missing keypoints, the GPU placement check and the comparison of fp16 with fp32 on the GPU (the commands are in the docstrings of `host.py`, `upstream.py`, `nan_score.py`, `placement.py` and `fp16_gpu.py`) |
 | `export-env/` | The environment of the upstream library. Its `raw_export` command is in the docstring of `ultralytics_exporter/export/raw_export.py`. |
 | `exports/` | The export root: the sidecars and `lineage/`, the record of each ONNX file. The ONNX files are only on the local disk. `ultralytics_exporter/export/finalize.py` and the sidecar writer make this folder. |
+| `payloads/`, `handover/` | The hand-over bundle of each model, and the fields file of each bundle for `intake_bundle.py pack`. The `external` paths of a fields file start at the parent of `--root`: use `--root temp/intakes`. |
 | `tests/` | The tests of the exporter |
 
 ## 2. Skills

@@ -1,0 +1,360 @@
+{
+ "bundle_format": 1,
+ "kind": "model",
+ "name": "yolo26-coco17",
+ "contributor": "ultralytics-exporter",
+ "source_commit": "71f995b64e929cee3173cd2a575b6b5084299b39",
+ "spec_commit": "681c97355c31161292aee368de66e92bbebe38a7",
+ "sections": [
+  "format.versioning",
+  "format.composition",
+  "format.file_layout",
+  "common.identity",
+  "common.license",
+  "common.sizes_and_artifacts",
+  "common.batching",
+  "common.batch_conversion",
+  "common.input",
+  "common.outputs",
+  "pre.normalize",
+  "pre.resize.interpolation",
+  "pre.resize.letterbox",
+  "post.object.outputs",
+  "post.object.decode",
+  "post.object.selection.none",
+  "post.unprojection",
+  "post.keypoint.schema",
+  "post.keypoint.landmark_schema",
+  "post.keypoint.bottom_up",
+  "post.keypoint.decode.coordinate"
+ ],
+ "related": [],
+ "verdict": "describes",
+ "batch_conversion": "converts",
+ "batch_conversion_reason": null,
+ "batch_forced": null,
+ "batch_forced_reason": null,
+ "no_static_reason": null,
+ "external": [
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-n_b1_fp32.onnx",
+   "role": "artifact",
+   "size": "n",
+   "batch": 1,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-n_b2_fp32.onnx",
+   "role": "artifact",
+   "size": "n",
+   "batch": 2,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-n_b3_fp32.onnx",
+   "role": "artifact",
+   "size": "n",
+   "batch": 3,
+   "precision": "fp32",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-n_b6_fp32.onnx",
+   "role": "artifact",
+   "size": "n",
+   "batch": 6,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-n_b1_fp16.onnx",
+   "role": "artifact",
+   "size": "n",
+   "batch": 1,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-n_b2_fp16.onnx",
+   "role": "artifact",
+   "size": "n",
+   "batch": 2,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-n_b3_fp16.onnx",
+   "role": "artifact",
+   "size": "n",
+   "batch": 3,
+   "precision": "fp16",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-n_b6_fp16.onnx",
+   "role": "artifact",
+   "size": "n",
+   "batch": 6,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-s_b1_fp32.onnx",
+   "role": "artifact",
+   "size": "s",
+   "batch": 1,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-s_b2_fp32.onnx",
+   "role": "artifact",
+   "size": "s",
+   "batch": 2,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-s_b3_fp32.onnx",
+   "role": "artifact",
+   "size": "s",
+   "batch": 3,
+   "precision": "fp32",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-s_b6_fp32.onnx",
+   "role": "artifact",
+   "size": "s",
+   "batch": 6,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-s_b1_fp16.onnx",
+   "role": "artifact",
+   "size": "s",
+   "batch": 1,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-s_b2_fp16.onnx",
+   "role": "artifact",
+   "size": "s",
+   "batch": 2,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-s_b3_fp16.onnx",
+   "role": "artifact",
+   "size": "s",
+   "batch": 3,
+   "precision": "fp16",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-s_b6_fp16.onnx",
+   "role": "artifact",
+   "size": "s",
+   "batch": 6,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-m_b1_fp32.onnx",
+   "role": "artifact",
+   "size": "m",
+   "batch": 1,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-m_b2_fp32.onnx",
+   "role": "artifact",
+   "size": "m",
+   "batch": 2,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-m_b3_fp32.onnx",
+   "role": "artifact",
+   "size": "m",
+   "batch": 3,
+   "precision": "fp32",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-m_b6_fp32.onnx",
+   "role": "artifact",
+   "size": "m",
+   "batch": 6,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-m_b1_fp16.onnx",
+   "role": "artifact",
+   "size": "m",
+   "batch": 1,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-m_b2_fp16.onnx",
+   "role": "artifact",
+   "size": "m",
+   "batch": 2,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-m_b3_fp16.onnx",
+   "role": "artifact",
+   "size": "m",
+   "batch": 3,
+   "precision": "fp16",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-m_b6_fp16.onnx",
+   "role": "artifact",
+   "size": "m",
+   "batch": 6,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-l_b1_fp32.onnx",
+   "role": "artifact",
+   "size": "l",
+   "batch": 1,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-l_b2_fp32.onnx",
+   "role": "artifact",
+   "size": "l",
+   "batch": 2,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-l_b3_fp32.onnx",
+   "role": "artifact",
+   "size": "l",
+   "batch": 3,
+   "precision": "fp32",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-l_b6_fp32.onnx",
+   "role": "artifact",
+   "size": "l",
+   "batch": 6,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-l_b1_fp16.onnx",
+   "role": "artifact",
+   "size": "l",
+   "batch": 1,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-l_b2_fp16.onnx",
+   "role": "artifact",
+   "size": "l",
+   "batch": 2,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-l_b3_fp16.onnx",
+   "role": "artifact",
+   "size": "l",
+   "batch": 3,
+   "precision": "fp16",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-l_b6_fp16.onnx",
+   "role": "artifact",
+   "size": "l",
+   "batch": 6,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-x_b1_fp32.onnx",
+   "role": "artifact",
+   "size": "x",
+   "batch": 1,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-x_b2_fp32.onnx",
+   "role": "artifact",
+   "size": "x",
+   "batch": 2,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-x_b3_fp32.onnx",
+   "role": "artifact",
+   "size": "x",
+   "batch": 3,
+   "precision": "fp32",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-x_b6_fp32.onnx",
+   "role": "artifact",
+   "size": "x",
+   "batch": 6,
+   "precision": "fp32",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-x_b1_fp16.onnx",
+   "role": "artifact",
+   "size": "x",
+   "batch": 1,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-x_b2_fp16.onnx",
+   "role": "artifact",
+   "size": "x",
+   "batch": 2,
+   "precision": "fp16",
+   "published": false
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/detectors/keypoint_detectors/yolo26/coco17/yolo26-coco17-x_b3_fp16.onnx",
+   "role": "artifact",
+   "size": "x",
+   "batch": 3,
+   "precision": "fp16",
+   "published": true
+  },
+  {
+   "path": "../../Ultralytics-Exporter-v2/exports/verification/yolo26-coco17/yolo26-coco17-x_b6_fp16.onnx",
+   "role": "artifact",
+   "size": "x",
+   "batch": 6,
+   "precision": "fp16",
+   "published": false
+  }
+ ]
+}
