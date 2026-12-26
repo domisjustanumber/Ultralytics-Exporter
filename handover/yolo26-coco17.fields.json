@@ -4,7 +4,7 @@
  "name": "yolo26-coco17",
  "contributor": "ultralytics-exporter",
  "source_commit": "71f995b64e929cee3173cd2a575b6b5084299b39",
- "spec_commit": "681c97355c31161292aee368de66e92bbebe38a7",
+ "spec_commit": "284513f321ea705b20a228169d43e38cb965f4a0",
  "sections": [
   "format.versioning",
   "format.composition",
