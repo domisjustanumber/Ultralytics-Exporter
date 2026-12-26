@@ -310,14 +310,16 @@ this bundle has no `vector-runs.yaml`.
 | Opset of each ONNX file | 18 |
 | Newest opset that both support | 20: the limit of the TorchScript exporter of torch 2.15.0 |
 | Reason for an older opset | The upstream exporter selects 18, and the user keeps it. The upstream code says that the CUDA provider runs some nodes of opset 19 and higher on the CPU. |
-| Nodes on the CPU EP for each fp16 file | 0 for each size at batch 3, on `cuda` and on `trt-rtx` |
+| Nodes on the CPU EP for each fp16 file | 0 for each size at batch 3, on `cuda` and on `trt-rtx`. On `directml`, no file starts: see below |
 | Overflow test of each fp16 file: the largest absolute value of a twin in the fp32 run and its tensor (the limit is 32752), and each float16 tensor with no twin | n: 831.1 in `/model.23/Mul_2_output_0`; s: 698.4 in `/model.23/Mul_2_output_0`; m: 742.8 in `/model.23/Mul_2_output_0`; l: 901.8 in `/model.23/Mul_2_output_0`; x: 737.9 in `/model.23/Mul_2_output_0`. Each of the 5 files passes. No float16 tensor is without a twin. [`ultralytics_exporter/parity/fp16_overflow.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/e0b1e1fc7a350a7e10ea4cf746cf8e975dc9d9e4/ultralytics_exporter/parity/fp16_overflow.py) on the images of the parity run, at commit e0b1e1fc7a350a7e10ea4cf746cf8e975dc9d9e4 with skellytracker 6b0d709c91228293570096d5dd057f36780fe4b0. The test does not see a value inside a node. |
 | How you got the counts | [`ultralytics_exporter/parity/placement.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/e0b1e1fc7a350a7e10ea4cf746cf8e975dc9d9e4/ultralytics_exporter/parity/placement.py) on an RTX 3070, driver 610.88, ONNX Runtime 1.30.0, `cuda` 0.2.0, `trt-rtx` 0.5.0. The run was at commit e0b1e1fc7a350a7e10ea4cf746cf8e975dc9d9e4 with skellytracker 6b0d709c91228293570096d5dd057f36780fe4b0 |
 
-**fp16 against fp32 on a GPU EP.** Each fp16 file passes on each EP. The rule is "Opset and GPU placement" of
+**fp16 against fp32 on a GPU EP.** Each fp16 file passes on `cuda` and on `trt-rtx`. The rule is "Opset and GPU placement" of
 `validation-and-publishing.md` (ADR-V59Y): each mean of `|fp16 - fp32|` is 0.05 or smaller, and at most 10 % of the detections
 can fail. [`ultralytics_exporter/parity/fp16_gpu.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/e0b1e1fc7a350a7e10ea4cf746cf8e975dc9d9e4/ultralytics_exporter/parity/fp16_gpu.py), run at commit e0b1e1fc7a350a7e10ea4cf746cf8e975dc9d9e4 with skellytracker 6b0d709c91228293570096d5dd057f36780fe4b0,
-on the RTX 3070 of the table above. The inputs are the input tensors of the parity run. `directml` was not run.
+on the RTX 3070 of the table above. The inputs are the input tensors of the parity run. On `directml`, no published fp16 file
+starts: the cause is one unused Cast node of the fp16 converter (ADR-GPY0 of the exporter). The published fp32 files start there, with
+one node on the CPU EP: a `Mod` of int64 values.
 
 | Size | EP | Inputs | Pairs | Mean of the row score | One-side detections | Detections that fail | Result |
 |---|---|---|---|---|---|---|---|
