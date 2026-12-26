@@ -27,6 +27,7 @@ These entries are `accepted`.
 | [Z5QY](entries/Z5QY-pose-keypoints-are-clamped.md) | The pose sidecar writes `clamp_keypoints: true`, as the upstream predictor clamps | accepted |
 | [EFW3](entries/EFW3-sort-the-nodes-of-fp16-files.md) | The exporter sorts the nodes of each fp16 file after the upstream export, and changes nothing else | accepted |
 | [RNZ2](entries/RNZ2-fp16-files-keep-the-upstream-decode.md) | The fp16 files keep the float16 decode of the upstream exporter, and one borderline miss of detect m is accepted | accepted |
+| [9HHA](entries/9HHA-accepted-precision-of-the-unprojection.md) | The float64 unprojection of skellytracker, against float32 of the upstream, is an accepted near-miss for the two YOLO26 models | accepted |
 
 ### Proposed
 
