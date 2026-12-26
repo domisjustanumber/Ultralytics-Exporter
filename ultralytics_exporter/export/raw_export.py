@@ -57,7 +57,7 @@ def export_one(family, size: str, precision: str, batch: int, checkpoints: Path,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
+    parser.add_argument("--family", required=True)
     parser.add_argument("--checkpoints", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--sizes", nargs="+", default=list("nsmlx"), choices=list("nsmlx"))

@@ -100,7 +100,7 @@ def main() -> None:
     for step in (first, second):
         step.add_argument("--work", required=True, type=Path)
         step.add_argument("--size", required=True, choices=list("nsmlx"))
-        step.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
+        step.add_argument("--family", required=True)
     first.add_argument("--checkpoints", required=True, type=Path)
     args = parser.parse_args()
     configure(args.work)

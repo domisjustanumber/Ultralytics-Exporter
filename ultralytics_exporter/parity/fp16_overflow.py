@@ -70,7 +70,7 @@ def largest_value(fp32: Path, fp16: Path, tensors: np.ndarray) -> tuple[float, s
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
+    parser.add_argument("--family", required=True)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--work", required=True, type=Path)
     args = parser.parse_args()

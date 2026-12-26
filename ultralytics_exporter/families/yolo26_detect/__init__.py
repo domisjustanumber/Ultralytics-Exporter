@@ -11,6 +11,8 @@ CHECKPOINTS = {
     "x": ("yolo26x.pt", "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92"),
 }
 
+PARITY_IMAGES = {}  # The parity run needs only the shared images.
+
 DISPLAY_NAME = "YOLO26"
 ROLE = ["object_detector"]
 SIDECAR_FOLDER = "detectors/object_detectors/yolo26"

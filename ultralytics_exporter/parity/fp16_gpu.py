@@ -95,7 +95,7 @@ def faults(found: dict) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
+    parser.add_argument("--family", required=True)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--work", required=True, type=Path)
     parser.add_argument("--sizes", nargs="+", default=list("nsmlx"), choices=list("nsmlx"))

@@ -61,8 +61,6 @@ MADE = {
     "up_below_half": {"op": "resize", "from": ["coco_000000292225"], "size": [500, 333]},  # height 426.24
     "crop_bottom": {"op": "crop", "from": ["coco_000000064084"], "box": [0, 0, 640, 327]},
 }
-# With the images above, the pose sizes n, m and l reach no clamp of a box on the left or the top side.
-MADE_POSE = {"crop_left_top": {"op": "crop", "from": ["coco_000000000872"], "box": [200, 200, 621, 640]}}
 
 
 def sha256(data: bytes) -> str:
@@ -75,7 +73,7 @@ def dataset_images(image_list: Path) -> list[dict]:
 
 
 def made_images(family) -> dict:
-    return MADE | (MADE_POSE if family.MODEL_ID == "yolo26-coco17" else {})
+    return MADE | family.PARITY_IMAGES
 
 
 def prepare(family, image_list: Path, folder: Path, work: Path) -> None:
@@ -295,7 +293,7 @@ def main() -> None:
     first, second, third, fourth = (steps.add_parser(name) for name in ("prepare", "check", "batch-inputs", "raw"))
     for step in (first, second, third, fourth):
         step.add_argument("--work", required=True, type=Path)
-        step.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
+        step.add_argument("--family", required=True)
     for step in (first, second):
         step.add_argument("--image-list", required=True, type=Path)
     for step in (second, third, fourth):

@@ -14,6 +14,10 @@ CHECKPOINTS = {
     "x": ("yolo26x-pose.pt", "08ed9e01d22a6f248b04f2f9992016aca9a32250b9ab57057d886a09d026700d"),
 }
 
+# Images that the parity run makes for this family. With only the shared images, no box of the sizes n and l touches the
+# left side of an image, and no box of m the top side.
+PARITY_IMAGES = {"crop_left_top": {"op": "crop", "from": ["coco_000000000872"], "box": [200, 200, 621, 640]}}
+
 DISPLAY_NAME = "YOLO26 Pose"
 ROLE = ["object_detector", "keypoint_detector"]
 SIDECAR_FOLDER = "detectors/keypoint_detectors/yolo26/coco17"

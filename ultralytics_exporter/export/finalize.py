@@ -63,7 +63,7 @@ def finalize(family, runs: list[Path], root: Path, commit: str) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
+    parser.add_argument("--family", required=True)
     parser.add_argument("--runs", required=True, nargs=2, type=Path)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--commit", required=True)

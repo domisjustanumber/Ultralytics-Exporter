@@ -144,7 +144,7 @@ def write_sidecar(family, root: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True, choices=["yolo26_detect", "yolo26_pose"])
+    parser.add_argument("--family", required=True)
     parser.add_argument("--root", required=True, type=Path)
     args = parser.parse_args()
     print(write_sidecar(importlib.import_module(f"ultralytics_exporter.families.{args.family}"), args.root))
