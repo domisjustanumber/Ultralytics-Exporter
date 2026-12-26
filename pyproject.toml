@@ -24,7 +24,7 @@ environments = [
 ]
 
 [tool.uv.sources]
-skellytracker = { git = "https://github.com/domisjustanumber/skellytracker", rev = "6b0d709c91228293570096d5dd057f36780fe4b0" }
+skellytracker = { git = "https://github.com/domisjustanumber/skellytracker", rev = "1334066d000f6c22568e33c18c813225d69cf7a6" }
 
 [tool.pytest.ini_options]
 testpaths = ["tools/tests", "tests"]
