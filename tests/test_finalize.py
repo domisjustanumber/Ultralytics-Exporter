@@ -30,8 +30,10 @@ def test_the_record_names_each_file(tmp_path):
     assert [bool(file["graph_changes"]) for file in record["files"]] == [False] * 4 + [True] * 4
 
 
-def test_different_runs_are_refused(tmp_path):
-    runs = [make_run(tmp_path / "a", "1"), make_run(tmp_path / "b", "1", op="Neg")]
+def test_one_different_file_is_refused_before_the_first_copy(tmp_path):
+    runs = [make_run(tmp_path / "a", "1"), make_run(tmp_path / "b", "1")]
+    last = "m-n_b6_fp16.onnx"
+    (make_run(tmp_path / "other", "1", op="Neg") / last).replace(runs[1] / last)
     with pytest.raises(ValueError, match="two equal exports"):
         finalize(family, runs, tmp_path / "root", "c" * 40)
     assert not (tmp_path / "root").exists()
