@@ -8,7 +8,7 @@ The files must be in the sidecar folder of the family, under the export root.
 import argparse
 import ast
 import hashlib
-import importlib
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -16,12 +16,12 @@ import onnx
 import yaml
 from skellytracker.core.model_spec.loader import load_sidecar
 
+from ultralytics_exporter.families import BATCH, MIN_SCORE, PRECISIONS, UPSTREAM, load_family, published_onnx, sidecar_path
+
 SCHEMA_VERSION = "2.0.0-alpha.2"
-BATCH = 3
-MIN_SCORE = 0.25  # `conf` of the upstream predictor (cfg/default.yaml)
 WEIGHTS_LICENSE = {
     "id": "AGPL-3.0-only",
-    "url": "https://github.com/ultralytics/ultralytics/blob/f6f72e65c430e546eda64f0ba02f9ebfeca89905/LICENSE",
+    "url": f"https://github.com/ultralytics/ultralytics/blob/{UPSTREAM['commit']}/LICENSE",
 }
 
 
@@ -46,16 +46,16 @@ def read_graph(path: Path) -> dict:
         "output": (graph_output.name, dtype(graph_output), shape(graph_output)),
         "classes": [names[i] for i in range(len(names))],
         # A pose graph names the keypoints of each class. A detect graph has no such key.
-        "points": ast.literal_eval(metadata.get("kpt_names", "{0: None}"))[0],
+        "points": ast.literal_eval(metadata["kpt_names"])[0] if "kpt_names" in metadata else None,
     }
 
 
-def build_sidecar(family, folder: Path, version: str) -> dict:
+def build_sidecar(family, root: Path, version: str) -> dict:
     sizes, graphs = {}, {}
     for size in family.CHECKPOINTS:
         artifacts = {}
-        for precision in ("fp32", "fp16"):
-            path = folder / f"{family.MODEL_ID}-{size}_b{BATCH}_{precision}.onnx"
+        for precision in PRECISIONS:
+            path = published_onnx(family, root, size, precision)
             graphs[path.name] = read_graph(path)
             artifacts[precision] = {"filename": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         sizes[size] = artifacts
@@ -126,28 +126,29 @@ class _NoAliases(yaml.SafeDumper):
 
 
 def write_sidecar(family, root: Path) -> Path:
-    """Write the sidecar under the export root. Keep the file only when skellytracker accepts it."""
+    """Write the sidecar under the export root. When skellytracker refuses it, the sidecar of the last run stays."""
     pyproject = tomllib.loads((Path(__file__).parents[2] / "pyproject.toml").read_text(encoding="utf-8"))
-    folder = root / family.SIDECAR_FOLDER
-    sidecar = build_sidecar(family, folder, pyproject["project"]["version"])
+    sidecar = build_sidecar(family, root, pyproject["project"]["version"])
     body = yaml.dump(sidecar, Dumper=_NoAliases, sort_keys=False, allow_unicode=True, width=1000)
-    path = folder / f"{family.MODEL_ID}.yaml"
     # The spec wants quotes on the version. PyYAML writes none.
-    path.write_text(f'schema_version: "{SCHEMA_VERSION}"\n{body}', encoding="utf-8", newline="\n")
-    try:
-        load_sidecar(path, root)
-    except Exception:
-        path.unlink()
-        raise
+    data = f'schema_version: "{SCHEMA_VERSION}"\n{body}'.encode()
+    with tempfile.TemporaryDirectory() as folder:
+        # The spec gives the name of the file, so the draft has it in a root of its own.
+        draft = sidecar_path(family, Path(folder))
+        draft.parent.mkdir(parents=True)
+        draft.write_bytes(data)
+        load_sidecar(draft, folder)
+    path = sidecar_path(family, root)
+    path.write_bytes(data)
     return path
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True)
+    parser.add_argument("--family", required=True, type=load_family)
     parser.add_argument("--root", required=True, type=Path)
     args = parser.parse_args()
-    print(write_sidecar(importlib.import_module(f"ultralytics_exporter.families.{args.family}"), args.root))
+    print(write_sidecar(args.family, args.root))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 import numpy as np
 
+from ultralytics_exporter.families import yolo26_detect
+from ultralytics_exporter.parity import fp16_gpu
 from ultralytics_exporter.parity.fp16_gpu import compare, lost_inputs
 
 ROWS = np.array([[[0, 0, 10, 10, 0.9, 0], [50, 50, 90, 90, 0.52, 0], [200, 0, 240, 40, 0.26, 1], [0, 200, 9, 209, 0.01, 2]]], np.float32)
@@ -58,3 +60,18 @@ def test_an_input_is_lost_only_when_the_reference_is_finite_and_the_other_file_i
     other, reference = three.copy(), three.copy()
     other[0, 3, 0], other[1, 0, 4], reference[1, 2, 2] = np.inf, np.nan, np.nan
     assert (lost_inputs(three, three), lost_inputs(three, other), lost_inputs(reference, other)) == (0, 2, 1)
+
+
+def test_a_file_that_does_not_start_or_has_a_node_on_the_cpu_fails_and_each_ep_is_reported(tmp_path, monkeypatch, capsys):
+    def run(path, key, tensors):
+        if key == "broken" and "fp16" in path.name:
+            raise RuntimeError("does not start")
+        return ROWS, int(key == "partly")
+
+    monkeypatch.setattr(fp16_gpu, "run", run)
+    results = {key: fp16_gpu.judge(yolo26_detect, tmp_path, tmp_path, "n", [key], ROWS) for key in ("good", "partly", "broken")}
+    assert results == {"good": True, "partly": False, "broken": False}
+    assert not fp16_gpu.judge(yolo26_detect, tmp_path, tmp_path, "n", ["broken", "good"], ROWS)
+    assert "n broken: FAILED RuntimeError" in capsys.readouterr().out
+    with np.load(tmp_path / "fp16-gpu-yolo26-n.npz") as file:
+        assert set(file.files) == {"fp32_cpu", "fp32_broken", "fp32_good", "fp16_good"}

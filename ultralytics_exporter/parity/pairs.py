@@ -1,4 +1,4 @@
-"""Pair the detections of two decodes of one image. Both environments use this file: import only numpy."""
+"""Pair the detections of two decodes of one image. This file uses no code of skellytracker: it checks skellytracker."""
 
 import numpy as np
 
@@ -28,7 +28,8 @@ def gaps(a: np.ndarray, b: np.ndarray) -> dict[str, float]:
 
 
 def largest(found: list[dict[str, float]]) -> dict[str, float]:
-    return {name: max(item[name] for item in found) for name in found[0]}
+    """The largest value of each name. A NaN stays: `max` of Python can drop it, and a gate then passes."""
+    return {name: float(np.max([item[name] for item in found])) for name in found[0]}
 
 
 def compare(first: np.ndarray, second: np.ndarray) -> tuple[dict[str, float], np.ndarray, np.ndarray]:

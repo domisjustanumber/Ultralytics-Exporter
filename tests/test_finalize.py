@@ -34,3 +34,10 @@ def test_different_runs_are_refused(tmp_path):
     runs = [make_run(tmp_path / "a", "1"), make_run(tmp_path / "b", "1", op="Neg")]
     with pytest.raises(ValueError, match="two equal exports"):
         finalize(family, runs, tmp_path / "root", "c" * 40)
+    assert not (tmp_path / "root").exists()
+
+
+def test_one_run_given_two_times_is_refused(tmp_path):
+    run = make_run(tmp_path / "a", "1")
+    with pytest.raises(ValueError, match="one folder"):
+        finalize(family, [run, tmp_path / "b" / ".." / "a"], tmp_path / "root", "c" * 40)

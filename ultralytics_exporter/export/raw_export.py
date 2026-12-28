@@ -6,17 +6,22 @@
 
 import argparse
 import hashlib
-import importlib
 import os
 import shutil
 import tempfile
 from pathlib import Path
 
 from ultralytics_exporter.export.node_order import sort_nodes
+from ultralytics_exporter.families import BATCHES, IMAGE_SIZE, MAX_DETECTIONS, PRECISIONS, SIZES, load_family, onnx_name
 
-IMAGE_SIZE = 640
-MAX_DETECTIONS = 300
 QUANTIZE = {"fp32": 32, "fp16": 16}
+
+
+def configure_upstream(folder: Path) -> None:
+    """Call it before the first import of ultralytics: no usage data, no automatic install, no settings in the user folder."""
+    config = (folder / "ultralytics-config").resolve()
+    config.mkdir(parents=True, exist_ok=True)
+    os.environ.update(YOLO_OFFLINE="true", YOLO_AUTOINSTALL="false", YOLO_CONFIG_DIR=str(config))
 
 
 def load_strict(checkpoint: Path, sha256: str, task: str):
@@ -50,30 +55,25 @@ def export_one(family, size: str, precision: str, batch: int, checkpoints: Path,
         )
         if precision == "fp16":
             sort_nodes(Path(made))
-        target = out / f"{family.MODEL_ID}-{size}_b{batch}_{precision}.onnx"
+        target = out / onnx_name(family, size, precision, batch)
         os.replace(made, target)
     return target
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True)
+    parser.add_argument("--family", required=True, type=load_family)
     parser.add_argument("--checkpoints", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--sizes", nargs="+", default=list("nsmlx"), choices=list("nsmlx"))
-    parser.add_argument("--precisions", nargs="+", default=["fp32", "fp16"], choices=["fp32", "fp16"])
-    parser.add_argument("--batches", nargs="+", type=int, default=[1, 2, 3, 6])
+    parser.add_argument("--sizes", nargs="+", default=SIZES, choices=SIZES)
+    parser.add_argument("--precisions", nargs="+", default=PRECISIONS, choices=PRECISIONS)
+    parser.add_argument("--batches", nargs="+", type=int, default=BATCHES, choices=BATCHES)
     args = parser.parse_args()
-    # Before the first import of ultralytics: no usage data, no automatic install, no settings in the user folder.
-    config = (args.out / "ultralytics-config").resolve()
-    config.mkdir(parents=True, exist_ok=True)
-    os.environ.update(YOLO_OFFLINE="true", YOLO_AUTOINSTALL="false", YOLO_CONFIG_DIR=str(config))
-
-    family = importlib.import_module(f"ultralytics_exporter.families.{args.family}")
+    configure_upstream(args.out)
     for size in args.sizes:
         for precision in args.precisions:
             for batch in args.batches:
-                path = export_one(family, size, precision, batch, args.checkpoints, args.out)
+                path = export_one(args.family, size, precision, batch, args.checkpoints, args.out)
                 print(path.name, path.stat().st_size, hashlib.sha256(path.read_bytes()).hexdigest(), flush=True)
 
 

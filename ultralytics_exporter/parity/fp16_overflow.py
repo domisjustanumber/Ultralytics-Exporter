@@ -9,7 +9,6 @@ fp16 file. A value inside a node, for example a sum, is not visible to it.
 """
 
 import argparse
-import importlib
 import sys
 import tempfile
 from pathlib import Path
@@ -19,7 +18,9 @@ import onnx
 import onnxruntime
 from onnx import TensorProto, helper, numpy_helper
 
-BATCH = 3
+from ultralytics_exporter.families import load_family, published_onnx
+from ultralytics_exporter.parity.batches import batches, upstream_tensors
+
 LIMIT = 32752.0  # Half of 65504, the largest float16 value.
 
 
@@ -48,7 +49,6 @@ def largest_value(fp32: Path, fp16: Path, tensors: np.ndarray) -> tuple[float, s
         model.graph.node.append(helper.make_node("Abs", [name], [f"abs_{index}"]))
         model.graph.node.append(helper.make_node("ReduceMax", [f"abs_{index}"], [f"max_{index}"], keepdims=0))
         model.graph.output.append(helper.make_tensor_value_info(f"max_{index}", TensorProto.FLOAT, []))
-    padded = np.concatenate([tensors, np.zeros((-len(tensors) % BATCH, *tensors.shape[1:]), tensors.dtype)])
     options = onnxruntime.SessionOptions()
     options.intra_op_num_threads = 1
     options.graph_optimization_level = onnxruntime.GraphOptimizationLevel.ORT_DISABLE_ALL
@@ -58,7 +58,7 @@ def largest_value(fp32: Path, fp16: Path, tensors: np.ndarray) -> tuple[float, s
         session = onnxruntime.InferenceSession(probe, options, providers=["CPUExecutionProvider"])
         source = session.get_inputs()[0].name
         maxima = [f"max_{index}" for index in range(len(names))]
-        runs = [session.run(maxima, {source: padded[i : i + BATCH]}) for i in range(0, len(padded), BATCH)]
+        runs = [session.run(maxima, {source: group}) for group in batches(tensors)]
         del session
     values = dict(zip(names, np.max(np.array(runs, np.float64), axis=0).tolist(), strict=True)) | constants
     if source in wanted:
@@ -70,16 +70,14 @@ def largest_value(fp32: Path, fp16: Path, tensors: np.ndarray) -> tuple[float, s
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True)
+    parser.add_argument("--family", required=True, type=load_family)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--work", required=True, type=Path)
     args = parser.parse_args()
-    family = importlib.import_module(f"ultralytics_exporter.families.{args.family}")
     failed = False
-    for size in family.CHECKPOINTS:
-        with np.load(args.work / f"upstream-{size}.npz") as file:
-            tensors = np.stack([file[key] for key in file.files if key.endswith("__tensor")])
-        fp32, fp16 = (args.root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}-{size}_b{BATCH}_{p}.onnx" for p in ("fp32", "fp16"))
+    for size in args.family.CHECKPOINTS:
+        tensors = np.stack(list(upstream_tensors(args.work, size).values()))
+        fp32, fp16 = (published_onnx(args.family, args.root, size, precision) for precision in ("fp32", "fp16"))
         value, name, count, alone = largest_value(fp32, fp16, tensors)
         passes = value <= LIMIT
         failed |= not passes

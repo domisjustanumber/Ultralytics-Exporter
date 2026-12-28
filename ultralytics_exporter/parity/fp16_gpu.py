@@ -7,33 +7,60 @@ images of `host.py prepare`. The rows of the graph are the decode of the two sid
 selection is `none`, so the decode keeps each row above MIN_SCORE, in model-input pixels. The clamp and the class map come
 later. All inputs of one file on one EP count together. The reference of the lost inputs is the fp32 file on the CPU EP.
 
+The run also prints the count of the nodes of each file on each EP. A node on the CPU EP is a fault of the file.
+
 The exit code is 1 when a file fails on an EP. `fp16_overflow.py` finds a fault that changes few values.
 """
 
 import argparse
-import importlib
 import sys
 from pathlib import Path
 
 import numpy as np
 from skellytracker.core.eps.session import build_session
 
+from ultralytics_exporter.families import BATCH as BATCH  # The evidence script of ADR-GPY0 reads it here.
+from ultralytics_exporter.families import MIN_SCORE, PRECISIONS, SIZES, load_family, published_onnx
+from ultralytics_exporter.parity.batches import run_rows, upstream_tensors
 from ultralytics_exporter.parity.pairs import iou
 
-BATCH = 3
-MIN_SCORE = 0.25
 SCORE_MEAN, SHARE = 0.05, 0.1
 MIN_IOU, MOVE, DIAGONAL = 0.9, 1.0, 0.01  # a box; px, for a box and a keypoint; a part of the diagonal of the fp32 box
 
 
-def run(path: Path, key: str, tensors: np.ndarray) -> np.ndarray:
+def run(path: Path, key: str, tensors: np.ndarray) -> tuple[np.ndarray, int]:
+    """The rows of one file on one EP, and the count of its nodes on the CPU EP."""
     session, report = build_session(path, execution_provider=key)
-    if report.used_ep != key or (key != "cpu" and report.cpu_nodes):
-        raise RuntimeError(f"{path.name}: asked for {key}, got {report.used_ep} with {report.cpu_nodes} nodes on the CPU EP")
-    source = session.get_inputs()[0].name
-    padded = np.concatenate([tensors, np.zeros((-len(tensors) % BATCH, *tensors.shape[1:]), tensors.dtype)])
-    outputs = [session.run(None, {source: padded[i : i + BATCH]}) for i in range(0, len(padded), BATCH)]
-    return np.concatenate([output[0] for output in outputs])[: len(tensors)]
+    print(
+        f"{path.name} {key} {report.pack_version}: nodes {dict(report.nodes_by_ep)}, CPU {report.cpu_nodes} {list(report.cpu_op_types)}, "
+        f"build {report.build_ns / 1e9:.1f} s",
+        flush=True,
+    )
+    return run_rows(session, tensors), report.cpu_nodes
+
+
+def judge(family, root: Path, work: Path, size: str, eps: list[str], tensors: np.ndarray) -> bool:
+    """Compare the two files of one size on each EP, and save the rows. It is true when the fp16 file passes on each EP."""
+    paths = {precision: published_onnx(family, root, size, precision) for precision in PRECISIONS}
+    rows = {"fp32_cpu": run(paths["fp32"], "cpu", tensors)[0]}
+    passes = True
+    for key in eps:
+        cpu_nodes = 0
+        try:
+            for precision, path in paths.items():
+                rows[f"{precision}_{key}"], count = run(path, key, tensors)
+                cpu_nodes += count
+        except Exception as error:  # Report each file and each EP, also after a failure.
+            print(f"{size} {key}: FAILED {type(error).__name__}: {error}", flush=True)
+            passes = False
+            continue
+        found = compare(rows[f"fp32_{key}"], rows[f"fp16_{key}"])
+        found["lost inputs"] = lost_inputs(rows["fp32_cpu"], rows[f"fp16_{key}"])
+        found["passes"] &= not (found["lost inputs"] or cpu_nodes)
+        passes &= found["passes"]
+        print(f"{size} {key}: {found}", flush=True)
+    np.savez(work / f"fp16-gpu-{family.MODEL_ID}-{size}.npz", **rows)
+    return passes
 
 
 def pair(first: np.ndarray, second: np.ndarray) -> list[tuple[int, int, float]]:
@@ -86,30 +113,16 @@ def compare(reference: np.ndarray, other: np.ndarray) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--family", required=True)
+    parser.add_argument("--family", required=True, type=load_family)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--work", required=True, type=Path)
-    parser.add_argument("--sizes", nargs="+", default=list("nsmlx"), choices=list("nsmlx"))
     parser.add_argument("--eps", nargs="+", default=["cuda", "trt-rtx"])
     args = parser.parse_args()
-    family = importlib.import_module(f"ultralytics_exporter.families.{args.family}")
     # The input tensor is the same for each size and for both families: letterbox to 640 x 640.
-    with np.load(args.work / "upstream-n.npz") as file:
-        tensors = np.stack([file[key] for key in file.files if key.endswith("__tensor")])
-    print(f"{family.MODEL_ID}: {len(tensors)} inputs", flush=True)
-    bad = 0
-    for size in args.sizes:
-        paths = {p: args.root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}-{size}_b{BATCH}_{p}.onnx" for p in ("fp32", "fp16")}
-        rows = {(p, key): run(paths[p], key, tensors) for key in args.eps for p in paths}
-        rows["fp32", "cpu"] = run(paths["fp32"], "cpu", tensors)
-        np.savez(args.work / f"fp16-gpu-{family.MODEL_ID}-{size}.npz", **{f"{p}_{key}": value for (p, key), value in rows.items()})
-        for key in args.eps:
-            found = compare(rows["fp32", key], rows["fp16", key])
-            found["lost inputs"] = lost_inputs(rows["fp32", "cpu"], rows["fp16", key])
-            found["passes"] &= not found["lost inputs"]
-            bad += not found["passes"]
-            print(f"{size} {key}: {found}", flush=True)
-    sys.exit(1 if bad else 0)
+    tensors = np.stack(list(upstream_tensors(args.work, "n").values()))
+    print(f"{args.family.MODEL_ID}: {len(tensors)} inputs", flush=True)
+    results = [judge(args.family, args.root, args.work, size, args.eps, tensors) for size in SIZES]
+    sys.exit(0 if all(results) else 1)
 
 
 if __name__ == "__main__":

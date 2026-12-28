@@ -10,14 +10,15 @@ of `post.keypoint.schema` to the upstream keypoints before it compares them. Run
 """
 
 import argparse
-import importlib
 import sys
 from pathlib import Path
 
 import numpy as np
 
-SIDE = 640
-MIN_SCORE = 0.25
+from ultralytics_exporter.export.raw_export import configure_upstream
+from ultralytics_exporter.families import IMAGE_SIZE, MIN_SCORE, load_family, sidecar_path
+from ultralytics_exporter.parity.upstream import POINTS, decode_rows
+
 NAN, INF = float("nan"), float("inf")
 ROWS = np.array(
     [
@@ -30,7 +31,6 @@ ROWS = np.array(
     ],
     np.float32,
 )
-POINTS = 17
 # The first keypoints of each row, `x, y, score`. The other keypoints are normal.
 KEYPOINTS = [
     [INF, -INF, 0.5],
@@ -62,10 +62,8 @@ def mark_missing(rows: np.ndarray) -> np.ndarray:
 
 
 def upstream(work: Path, task: str) -> np.ndarray:
-    from ultralytics_exporter.parity.upstream import configure, decode_rows
-
-    configure(work)
-    return decode_rows(crafted_rows(task), np.zeros((SIDE, SIDE, 3), np.uint8), MIN_SCORE, task)
+    configure_upstream(work)
+    return decode_rows(crafted_rows(task), np.zeros((IMAGE_SIZE, IMAGE_SIZE, 3), np.uint8), MIN_SCORE, task)
 
 
 def host(family, root: Path) -> np.ndarray:
@@ -75,8 +73,8 @@ def host(family, root: Path) -> np.ndarray:
 
     from ultralytics_exporter.parity.host import rows_of
 
-    sidecar = load_sidecar(root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}.yaml", root)
-    geometry = resize_geometry(sidecar.input.resize, [SIDE, SIDE], SIDE, SIDE)
+    sidecar = load_sidecar(sidecar_path(family, root), root)
+    geometry = resize_geometry(sidecar.input.resize, [IMAGE_SIZE, IMAGE_SIZE], IMAGE_SIZE, IMAGE_SIZE)
     rows = crafted_rows(family.TASK)[None]
     return rows_of(decode_objects({sidecar.outputs[0].name: rows}, sidecar, sidecar.object.decode, [geometry])[0]).astype(np.float32)
 
@@ -84,11 +82,11 @@ def host(family, root: Path) -> np.ndarray:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("side", choices=["upstream", "host"])
-    parser.add_argument("--family", required=True)
+    parser.add_argument("--family", required=True, type=load_family)
     parser.add_argument("--work", required=True, type=Path)
     parser.add_argument("--root", type=Path, default=Path("exports"))
     args = parser.parse_args()
-    family = importlib.import_module(f"ultralytics_exporter.families.{args.family}")
+    family = args.family
     crafted = crafted_rows(family.TASK)
     path = args.work / f"nan-score-{family.MODEL_ID}.npz"
     if args.side == "upstream":

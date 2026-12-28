@@ -11,7 +11,7 @@ import argparse
 import json
 from pathlib import Path
 
-PUBLISHED_BATCH = 3
+from ultralytics_exporter.families import BATCH
 
 
 def publish(record_path: Path, report_path: Path) -> None:
@@ -23,7 +23,7 @@ def publish(record_path: Path, report_path: Path) -> None:
     if checked != {file["sha256"] for file in record["files"]}:
         raise ValueError("the report and the record do not name the same files")
     for file in record["files"]:
-        file["published"] = file["batch"] == PUBLISHED_BATCH
+        file["published"] = file["batch"] == BATCH
     record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 

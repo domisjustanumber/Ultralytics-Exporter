@@ -45,9 +45,15 @@ def test_skellytracker_accepts_the_pose_sidecar(tmp_path):
     make_files(tmp_path, (3, 300, 57), "{0: 'person'}", family=pose, more={"kpt_names": str({0: order})}.items())
     keypoint = yaml.safe_load(write_sidecar(pose, tmp_path).read_bytes())["keypoint"]
     assert keypoint["point_names"] == order and keypoint["decode"]["clamp_keypoints"] is True
-    make_files(tmp_path / "b", (3, 300, 57), "{0: 'person'}", family=pose, more={"kpt_names": str({0: order[::-1]})}.items())
+
+
+def test_a_refused_sidecar_does_not_replace_the_last_one(tmp_path):
+    make_files(tmp_path, (3, 300, 57), "{0: 'person'}", family=pose, more={"kpt_names": str({0: ["wrong"] * 17})}.items())
+    last = tmp_path / pose.SIDECAR_FOLDER / "yolo26-coco17.yaml"
+    last.write_text("last", encoding="utf-8")
     with pytest.raises(Exception, match="point_names"):
-        write_sidecar(pose, tmp_path / "b")
+        write_sidecar(pose, tmp_path)
+    assert last.read_text(encoding="utf-8") == "last"
 
 
 @pytest.mark.parametrize(

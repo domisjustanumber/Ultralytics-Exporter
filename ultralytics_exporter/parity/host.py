@@ -28,13 +28,10 @@ bytes. Commit this script first. After `prepare`:
 """
 
 import argparse
-import hashlib
-import importlib
 import subprocess
 import sys
 from pathlib import Path
 
-import cv2
 import numpy as np
 import onnxruntime
 import yaml
@@ -43,76 +40,48 @@ from skellytracker.core.detectors.generic.inference import run_batches
 from skellytracker.core.detectors.processing.pre.preprocess import BatchPreprocessor
 from skellytracker.core.model_spec.loader import load_sidecar
 
+from ultralytics_exporter.families import PRECISIONS, SIZES, UPSTREAM, load_family, published_onnx, sidecar_path
+from ultralytics_exporter.parity.batches import run_rows, upstream_tensors
+from ultralytics_exporter.parity.images import manifest_images, read_images, sha256
 from ultralytics_exporter.parity.pairs import compare, export_error, largest
 
 REPO = Path(__file__).parents[2]
-BATCH = 3
 BATCH_INPUTS = 6  # The items of input B: the largest verification batch.
 SEED = 0  # The manifest needs it. No row is chosen with it.
 PACKED_ROWS = 100
 RAW_LIMIT = {"fp32": {"box": 0.05, "score": 0.0001}, "fp16": {"box": 1.0, "score": 0.002}}
-# The standard set reaches no downscale, no scaled side with a fraction, and no image with no detection. For the sizes
-# m and l it also reaches no clamp on one side of an image: the crop cuts through persons.
-MADE = {
-    "flat_gray": {"op": "flat", "size": [64, 48], "value": 114},
-    "down_half": {"op": "resize", "from": ["coco_000000001000"], "size": [1280, 721]},  # height 360.5
-    "down_above_half": {"op": "resize", "from": ["coco_000000000885"], "size": [1000, 667]},  # height 426.88
-    "down_portrait_below_half": {"op": "resize", "from": ["coco_000000077460"], "size": [666, 1000]},  # width 426.24
-    "up_below_half": {"op": "resize", "from": ["coco_000000292225"], "size": [500, 333]},  # height 426.24
-    "crop_bottom": {"op": "crop", "from": ["coco_000000064084"], "box": [0, 0, 640, 327]},
-}
 
 
-def sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+def code_commit() -> str:
+    """The commit of this code, for a record. The code and its lock must be as in the commit."""
+
+    def git(*words: str) -> str:
+        return subprocess.run(["git", *words], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
+
+    if changed := git("status", "--porcelain", "--", "ultralytics_exporter", "uv.lock"):
+        raise RuntimeError(f"commit the code before a run that records its commit:\n{changed}")
+    return git("rev-parse", "HEAD")
 
 
-def dataset_images(image_list: Path) -> list[dict]:
-    listed = yaml.safe_load(image_list.read_text(encoding="utf-8"))
-    return [{"key": i["key"], "source": listed["source"], "id": i["id"], "sha256": i["sha256"], "stop_gap": True} for i in listed["images"]]
-
-
-def made_images(family) -> dict:
-    return MADE | family.PARITY_IMAGES
-
-
-def prepare(family, image_list: Path, folder: Path, work: Path) -> None:
-    images = {}
-    for entry in dataset_images(image_list):
-        data = (folder / f"{entry['id']:012d}.jpg").read_bytes()
-        if sha256(data) != entry["sha256"]:
-            raise ValueError(f"{entry['key']}: the SHA-256 is not the value of the list")
-        images[entry["key"]] = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-    for key, recipe in made_images(family).items():
-        if recipe["op"] == "flat":
-            width, height = recipe["size"]
-            images[key] = np.full((height, width, 3), recipe["value"], np.uint8)
-        elif recipe["op"] == "crop":
-            x1, y1, x2, y2 = recipe["box"]
-            images[key] = images[recipe["from"][0]][y1:y2, x1:x2]
-        else:
-            images[key] = cv2.resize(images[recipe["from"][0]], recipe["size"], interpolation=cv2.INTER_AREA)
+def prepare(family, image_list: Path, images: Path, work: Path) -> None:
+    found = read_images(family, image_list, images)
     work.mkdir(parents=True, exist_ok=True)
-    np.savez(work / "images.npz", **images)
-    print(f"{len(images)} images")
+    np.savez(work / "images.npz", **found)
+    print(f"{len(found)} images")
 
 
-def raw_values(family, root: Path, work: Path, sizes: list[str]) -> None:
+def raw_values(family, root: Path, work: Path) -> None:
     """Run each ONNX file on the tensors of the upstream preprocessing, on the ONNX Runtime of skellytracker."""
     options = onnxruntime.SessionOptions()
     options.intra_op_num_threads = 1
-    for size in sizes:
-        with np.load(work / f"upstream-{size}.npz") as file:
-            keys = [name.removesuffix("__tensor") for name in file.files if name.endswith("__tensor")]
-            tensors = np.stack([file[f"{key}__tensor"] for key in keys])
-        padded = np.concatenate([tensors, np.zeros((-len(tensors) % BATCH, *tensors.shape[1:]), tensors.dtype)])
+    for size in SIZES:
+        tensors = upstream_tensors(work, size)
         found = {}
-        for precision in RAW_LIMIT:
-            path = root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}-{size}_b{BATCH}_{precision}.onnx"
+        for precision in PRECISIONS:
+            path = published_onnx(family, root, size, precision)
             session = onnxruntime.InferenceSession(path, options, providers=["CPUExecutionProvider"])
-            source = session.get_inputs()[0].name
-            rows = np.concatenate([session.run(None, {source: padded[i : i + BATCH]})[0] for i in range(0, len(padded), BATCH)])
-            found |= {f"{key}__raw_{precision}": rows[index] for index, key in enumerate(keys)}
+            rows = run_rows(session, np.stack(list(tensors.values())))
+            found |= {f"{key}__raw_{precision}": row for key, row in zip(tensors, rows, strict=True)}
         np.savez(work / f"raw-{size}.npz", **found)
         print(f"raw {size}: {len(found)} results")
 
@@ -149,56 +118,69 @@ def stored_rows(raw: np.ndarray, sidecar) -> np.ndarray:
     return np.argsort(-raw[:, 4], kind="stable")[:PACKED_ROWS].astype(np.int32)
 
 
+def stored_arrays(key: str, output: str, raw: np.ndarray, final: np.ndarray, sidecar) -> dict[str, np.ndarray]:
+    """The arrays of one image in the array file."""
+    rows = stored_rows(raw, sidecar)
+    arrays = {
+        f"{key}__raw_rows": rows,
+        f"{key}__raw_{output}": raw[rows],
+        f"{key}__final_boxes": final[:, :4].astype(np.float32),
+        f"{key}__final_scores": final[:, 4].astype(np.float32),
+        f"{key}__final_classes": final[:, 5].astype(np.int32),
+    }
+    if sidecar.outputs[0].packed_keypoints:
+        points = final[:, 6:].reshape(len(final), (final.shape[1] - 6) // 3, 3).astype(np.float32)
+        arrays |= {f"{key}__final_row_keypoints": points[..., :2], f"{key}__final_row_keypoint_scores": points[..., 2]}
+    return arrays
+
+
+def final_failures(measured: dict[str, float], limit: dict[str, float], step: float, alone: list[tuple[str, float]], min_score: float) -> list[str]:
+    """The failures of the final values. `not <=` and not `>`: a NaN fails.
+
+    `step` is the rounding allowance of a coordinate. `alone` holds the image and the score of each row of one side."""
+    failures = [
+        f"final {name}: {value} is above the export error {limit[name]}"
+        for name, value in measured.items()
+        if not value <= limit[name] + (step if name in ("box", "keypoint") else 0.0)
+    ]
+    return failures + [f"{key}: only one side has a row with the score {s}" for key, s in alone if not abs(s - min_score) <= limit["score"]]
+
+
 def check_file(family, version: str, root: Path, size: str, precision: str, images: dict, upstream) -> tuple[dict, dict, list[str]]:
     """Run one ONNX file. Give its arrays, its manifest item without the path and the hash, and the failures."""
     detector = create_detector(
         f"{family.MODEL_ID}@ultralytics-exporter=={version}",
         execution_provider="cpu", size=size, precision=precision, user_root=root, cpu_threads=1,
     )  # fmt: skip
-    output = detector.sidecar.outputs[0].name
-    min_score = detector.sidecar.object.decode.min_score
+    sidecar = detector.sidecar
+    output = sidecar.outputs[0].name
     # One image has one shape, so `preprocess` can take all images. `detect` below runs the full chain.
-    tensors = BatchPreprocessor(detector.sidecar, size, precision).preprocess(list(images.values()))[0].copy()
-    raw = run_batches(detector.session, detector.sidecar, tensors)[output]
+    tensors = BatchPreprocessor(sidecar, size, precision).preprocess(list(images.values()))[0].copy()
+    raw = run_batches(detector.session, sidecar, tensors)[output]
     results = detector.detect(list(images.values()))
-    scales = [min(tensors.shape[2] / i.shape[0], tensors.shape[3] / i.shape[1]) for i in images.values()]
-
-    # The rounding allowance of the final check of a coordinate.
-    step = float(np.spacing(np.float32(max(tensors.shape[2:]))))
-    raw_limit, kinds = raw_limits(detector.sidecar, precision), column_kinds(raw.shape[2])
+    raw_limit, kinds = raw_limits(sidecar, precision), column_kinds(raw.shape[2])
 
     failures, arrays, inputs, raw_gaps, export_gaps, host_gaps, alone = [], {}, {}, [], [], [], []
-    for index, key in enumerate(images):
-        final = upstream[f"{key}__final"]
-        if not np.array_equal(tensors[index], upstream[f"{key}__tensor"]):
-            failures.append(f"{key}: the input differs by up to {np.abs(tensors[index] - upstream[f'{key}__tensor']).max()}")
+    for index, (key, image) in enumerate(images.items()):
+        final, tensor = upstream[f"{key}__final"], upstream[f"{key}__tensor"]
+        if not np.array_equal(tensors[index], tensor):
+            failures.append(f"{key}: the input differs by up to {np.abs(tensors[index] - tensor).max()}")
         gap = np.abs(raw[index] - upstream[f"{key}__raw_{precision}"])
         raw_gaps.append({name: float(gap[:, kinds == name].max()) for name in raw_limit})
         failures += [f"{key}: a raw {name} differs by {value}" for name, value in raw_gaps[-1].items() if not value <= raw_limit[name]]
+        scale = min(tensors.shape[2] / image.shape[0], tensors.shape[3] / image.shape[1])
         error = export_error(
             final, upstream[f"{key}__onnx_final_{precision}"], upstream[f"{key}__all"], upstream[f"{key}__onnx_all_{precision}"]
         )
-        export_gaps.append(in_model_pixels(error, scales[index]))
+        export_gaps.append(in_model_pixels(error, scale))
         found, *one_side = compare(final, rows_of(results[index]))
-        host_gaps.append(in_model_pixels(found, scales[index]))
+        host_gaps.append(in_model_pixels(found, scale))
         alone += [(key, float(row[4])) for rows in one_side for row in rows]
         inputs[key] = sha256(tensors[index].tobytes())
-        rows = stored_rows(raw[index], detector.sidecar)
-        arrays |= {
-            f"{key}__raw_rows": rows,
-            f"{key}__raw_{output}": raw[index][rows],
-            f"{key}__final_boxes": final[:, :4].astype(np.float32),
-            f"{key}__final_scores": final[:, 4].astype(np.float32),
-            f"{key}__final_classes": final[:, 5].astype(np.int32),
-        }
-        if "keypoint" in raw_limit:
-            points = final[:, 6:].reshape(len(final), (final.shape[1] - 6) // 3, 3).astype(np.float32)
-            arrays |= {f"{key}__final_row_keypoints": points[..., :2], f"{key}__final_row_keypoint_scores": points[..., 2]}
+        arrays |= stored_arrays(key, output, raw[index], final, sidecar)
     limit, measured = largest(export_gaps), largest(host_gaps)
-    for name, value in measured.items():
-        if not value <= limit[name] + (step if name in ("box", "keypoint") else 0.0):
-            failures.append(f"final {name}: {value} is above the export error {limit[name]}")
-    failures += [f"{key}: only one side has a row with the score {s}" for key, s in alone if abs(s - min_score) > limit["score"]]
+    step = float(np.spacing(np.float32(max(tensors.shape[2:]))))
+    failures += final_failures(measured, limit, step, alone, sidecar.object.decode.min_score)
     print(
         f"{size} {precision}: {sum(len(upstream[f'{key}__final']) for key in images)} rows; "
         f"raw {', '.join(f'{name} {value:.6f}' for name, value in largest(raw_gaps).items())}; "
@@ -212,65 +194,68 @@ def check_file(family, version: str, root: Path, size: str, precision: str, imag
 def check_branches(images: dict, upstream) -> list[str]:
     """The branches of the decode that the images must reach: no row, several rows, and a clamp of a box and of a keypoint
     on each side of an image."""
-    rows = {key: upstream[f"{key}__final"] for key in images}
-    columns = {"box": {"left": slice(0, 1), "top": slice(1, 2), "right": slice(2, 3), "bottom": slice(3, 4)}}
-    if next(iter(rows.values())).shape[1] > 6:
-        x, y = slice(6, None, 3), slice(7, None, 3)
-        columns["keypoint"] = {"left": x, "top": y, "right": x, "bottom": y}
-    missing = []
-    for kind, sides in columns.items():
-        for side, column in sides.items():
-            edge = {"left": lambda _: 0, "top": lambda _: 0, "right": lambda i: i.shape[1], "bottom": lambda i: i.shape[0]}[side]
-            if not any((r[:, column] == edge(images[key])).any() for key, r in rows.items()):
-                missing.append(f"no {kind} touches the {side} side")
-    if not any(len(r) == 0 for r in rows.values()) or not any(len(r) > 1 for r in rows.values()):
+    finals = {key: upstream[f"{key}__final"] for key in images}
+    touched = set()
+    for key, rows in finals.items():
+        height, width = images[key].shape[:2]
+        for column, (side, edge) in enumerate({"left": 0, "top": 0, "right": width, "bottom": height}.items()):
+            for kind, values in (("box", rows[:, column]), ("keypoint", rows[:, 6 + column % 2 :: 3])):
+                if (values == edge).any():
+                    touched.add((kind, side))
+    kinds = ("box", "keypoint") if next(iter(finals.values())).shape[1] > 6 else ("box",)
+    missing = [f"no {kind} touches the {side} side" for kind in kinds for side in ("left", "top", "right", "bottom") if (kind, side) not in touched]
+    counts = [len(rows) for rows in finals.values()]
+    if min(counts) > 0 or max(counts) < 2:
         missing.append("no image with 0 rows, or no image with several rows")
     return missing
 
 
-def check(family, root: Path, image_list: Path, work: Path, out: Path, sizes: list[str]) -> list[str]:
+def check(family, root: Path, image_list: Path, work: Path, out: Path) -> list[str]:
+    """Check each file, and write the reference files. With a failure it writes nothing, so the files of the last run stay."""
+    commit = code_commit()
     with np.load(work / "images.npz") as file:
         images = dict(file)
-    sidecar = yaml.safe_load((root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}.yaml").read_text(encoding="utf-8"))
-    out.mkdir(parents=True, exist_ok=True)
-    failures, files = [], []
-    for size in sizes:
+    image_entries = manifest_images(family, image_list, images)
+    version = load_sidecar(sidecar_path(family, root), root).source.version
+    failures, checked = [], {}
+    for size in SIZES:
         upstream = {}
         for name in ("upstream", "raw", "decoded"):
             with np.load(work / f"{name}-{size}.npz") as file:
                 upstream |= dict(file)
         failures += [f"{size}: {problem}" for problem in check_branches(images, upstream)]
-        for precision in RAW_LIMIT:
-            arrays, item, problems = check_file(family, sidecar["source"]["version"], root, size, precision, images, upstream)
+        for precision in PRECISIONS:
+            arrays, item, problems = check_file(family, version, root, size, precision, images, upstream)
             failures += [f"{size} {precision}: {problem}" for problem in problems]
-            path = out / f"{size}.{precision}.npz"
-            np.savez_compressed(path, **arrays)
-            files.append({"path": path.name, "sha256": sha256(path.read_bytes()), **item})
-    made = [{"key": k, "made": r, "pixels_sha256": sha256(images[k].tobytes()), "stop_gap": True} for k, r in made_images(family).items()]
+            checked[f"{size}.{precision}.npz"] = arrays, item
+    print(f"torch {upstream['torch']}, ONNX Runtime {onnxruntime.__version__}, {len(images)} images")
+    if failures:
+        return failures
+    out.mkdir(parents=True, exist_ok=True)
+    files = []
+    for name, (arrays, item) in checked.items():
+        np.savez_compressed(out / name, **arrays)
+        files.append({"path": name, "sha256": sha256((out / name).read_bytes()), **item})
     manifest = {
         "parity_format": 2,
         "exporter": "Ultralytics-Exporter",
-        "commit": head_commit(),
+        "commit": commit,
         "script": Path(__file__).relative_to(REPO).as_posix(),
-        "upstream": {"library": "ultralytics", "version": "8.4.234"},
+        "upstream": {key: UPSTREAM[key] for key in ("library", "version")},
         "onnx_runtime": onnxruntime.__version__,
         "seed": SEED,
-        "images": dataset_images(image_list) + made,
+        "images": image_entries,
         "files": files,
     }
     (out / "parity.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8", newline="\n")
-    print(f"torch {upstream['torch']}, ONNX Runtime {onnxruntime.__version__}, {len(images)} images")
-    return failures
-
-
-def head_commit() -> str:
-    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
+    return []
 
 
 def batch_inputs(family, root: Path, work: Path, out: Path, bundle: Path) -> None:
+    commit = code_commit()
     with np.load(work / "images.npz") as file:
         images = [file[key] for key in file.files[:BATCH_INPUTS]]
-    sidecar = load_sidecar(root / family.SIDECAR_FOLDER / f"{family.MODEL_ID}.yaml", root)
+    sidecar = load_sidecar(sidecar_path(family, root), root)
     out.mkdir(parents=True, exist_ok=True)
     hashes = {}
     for size in sidecar.sizes:
@@ -280,7 +265,7 @@ def batch_inputs(family, root: Path, work: Path, out: Path, bundle: Path) -> Non
         print(f"{size}: {tensors.dtype} {tensors.shape}")
     script = {
         "repository": "https://github.com/domisjustanumber/Ultralytics-Exporter",
-        "commit": head_commit(),
+        "commit": commit,
         "path": Path(__file__).relative_to(REPO).as_posix(),
     }
     bundle.mkdir(parents=True, exist_ok=True)
@@ -289,33 +274,21 @@ def batch_inputs(family, root: Path, work: Path, out: Path, bundle: Path) -> Non
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    steps = parser.add_subparsers(dest="step", required=True)
-    first, second, third, fourth = (steps.add_parser(name) for name in ("prepare", "check", "batch-inputs", "raw"))
-    for step in (first, second, third, fourth):
-        step.add_argument("--work", required=True, type=Path)
-        step.add_argument("--family", required=True)
-    for step in (first, second):
-        step.add_argument("--image-list", required=True, type=Path)
-    for step in (second, third, fourth):
-        step.add_argument("--root", required=True, type=Path)
-    for step in (second, third):
-        step.add_argument("--out", required=True, type=Path)
-    for step in (second, fourth):
-        step.add_argument("--sizes", nargs="+", default=list("nsmlx"), choices=list("nsmlx"))
-    first.add_argument("--images", required=True, type=Path)
-    third.add_argument("--bundle", required=True, type=Path)
-    args = parser.parse_args()
-    family = importlib.import_module(f"ultralytics_exporter.families.{args.family}")
-    if args.step == "prepare":
-        prepare(family, args.image_list, args.images, args.work)
-        return
-    if args.step == "raw":
-        raw_values(family, args.root, args.work, args.sizes)
-        return
-    if args.step == "batch-inputs":
-        batch_inputs(family, args.root, args.work, args.out, args.bundle)
-        return
-    if failures := check(family, args.root, args.image_list, args.work, args.out, args.sizes):
+    steps = parser.add_subparsers(required=True)
+    for name, run, paths in (
+        ("prepare", prepare, ("--image-list", "--images", "--work")),
+        ("raw", raw_values, ("--root", "--work")),
+        ("check", check, ("--root", "--image-list", "--work", "--out")),
+        ("batch-inputs", batch_inputs, ("--root", "--work", "--out", "--bundle")),
+    ):
+        step = steps.add_parser(name)
+        step.set_defaults(run=run)
+        step.add_argument("--family", required=True, type=load_family)
+        for path in paths:
+            step.add_argument(path, required=True, type=Path)
+    # The options of a step have the names of the parameters of its function.
+    options = vars(parser.parse_args())
+    if failures := options.pop("run")(**options):
         sys.exit("\n".join(["PARITY FAILED", *failures]))
 
 

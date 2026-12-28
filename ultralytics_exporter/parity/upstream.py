@@ -11,8 +11,6 @@ The docstring of `host.py` gives the other steps.
 """
 
 import argparse
-import importlib
-import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -20,18 +18,12 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from ultralytics_exporter.export.raw_export import IMAGE_SIZE, MAX_DETECTIONS, load_strict
+from ultralytics_exporter.export.raw_export import configure_upstream, load_strict
+from ultralytics_exporter.families import IMAGE_SIZE, MAX_DETECTIONS, MIN_SCORE, PRECISIONS, SIZES, load_family
 
-MIN_SCORE = 0.25
 NO_THRESHOLD = 1e-9
 CLASSES = {"detect": 80, "pose": 1}
 POINTS = 17
-
-
-def configure(work: Path) -> None:
-    config = (work / "ultralytics-config").resolve()
-    config.mkdir(parents=True, exist_ok=True)
-    os.environ.update(YOLO_OFFLINE="true", YOLO_AUTOINSTALL="false", YOLO_CONFIG_DIR=str(config))
 
 
 def rows_of(result) -> np.ndarray:
@@ -40,7 +32,7 @@ def rows_of(result) -> np.ndarray:
     return boxes if result.keypoints is None else np.column_stack([boxes, result.keypoints.data.numpy().reshape(len(boxes), POINTS * 3)])
 
 
-def decode_rows(rows: np.ndarray, image: np.ndarray, min_score: float, task: str = "detect") -> np.ndarray:
+def decode_rows(rows: np.ndarray, image: np.ndarray, min_score: float, task: str) -> np.ndarray:
     """The `postprocess` of the upstream predictor for the rows of one image. It needs no checkpoint."""
     import torch
     from ultralytics.models.yolo.detect import DetectionPredictor
@@ -85,7 +77,7 @@ def decode(family, work: Path, size: str, images: dict) -> None:
         raw = dict(file)
     found = {
         f"{key}__onnx_{name}_{precision}": decode_rows(raw[f"{key}__raw_{precision}"], image, min_score, family.TASK)
-        for precision in ("fp32", "fp16")
+        for precision in PRECISIONS
         for key, image in images.items()
         for name, min_score in (("all", NO_THRESHOLD), ("final", MIN_SCORE))
     }
@@ -96,21 +88,20 @@ def decode(family, work: Path, size: str, images: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     steps = parser.add_subparsers(dest="step", required=True)
-    first, second = steps.add_parser("reference"), steps.add_parser("decode")
-    for step in (first, second):
+    reference_step, decode_step = steps.add_parser("reference"), steps.add_parser("decode")
+    for step in (reference_step, decode_step):
         step.add_argument("--work", required=True, type=Path)
-        step.add_argument("--size", required=True, choices=list("nsmlx"))
-        step.add_argument("--family", required=True)
-    first.add_argument("--checkpoints", required=True, type=Path)
+        step.add_argument("--size", required=True, choices=SIZES)
+        step.add_argument("--family", required=True, type=load_family)
+    reference_step.add_argument("--checkpoints", required=True, type=Path)
     args = parser.parse_args()
-    configure(args.work)
+    configure_upstream(args.work)
     with np.load(args.work / "images.npz") as file:
         images = dict(file)
-    family = importlib.import_module(f"ultralytics_exporter.families.{args.family}")
     if args.step == "decode":
-        decode(family, args.work, args.size, images)
-        return
-    reference(family, args.checkpoints, args.work, args.size, images)
+        decode(args.family, args.work, args.size, images)
+    else:
+        reference(args.family, args.checkpoints, args.work, args.size, images)
 
 
 if __name__ == "__main__":

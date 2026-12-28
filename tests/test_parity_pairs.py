@@ -49,3 +49,8 @@ def test_keypoints_that_are_missing_are_compared_by_score_only():
     second[8] = nan
     assert compare(np.array([first]), np.array([second]))[0]["keypoint_score"] == pytest.approx(0.9)
     assert compare(np.empty((0, 9)), np.empty((0, 9)))[0]["keypoint"] == 0.0
+
+
+def test_a_nan_stays_in_the_largest_difference():
+    found = compare(np.array([A, B]), np.array([[*A[:4], float("nan"), 0], B]))[0]
+    assert np.isnan(found["score"]) and found["box"] == 0.0
