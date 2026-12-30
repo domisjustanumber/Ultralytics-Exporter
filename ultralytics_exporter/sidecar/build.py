@@ -28,12 +28,15 @@ def build_sidecar(
     model_id: str,
     display_name: str,
     license: dict,
+    source: str = "ultralytics-exporter",
+    points: list[str] | None = None,
     landmark_schema: str | None = None,
     skeletons: list[dict] | None = None,
 ) -> dict:
     """The sidecar of one model. `sizes` holds the batch 3 file of each precision of each size.
 
-    A pose model needs the name of a landmark schema that holds its keypoint names.
+    A pose model needs the name of a landmark schema that holds its keypoint names. `points` replaces the names of the
+    files, in the same order.
     """
     graphs = {path.name: read_graph(path) for files in sizes.values() for path in files.values()}
     # One contract for each size and each precision: the family invariant of the spec.
@@ -47,6 +50,9 @@ def build_sidecar(
 
     packed, keypoint = {}, {}
     if first["points"]:
+        points = points or first["points"]
+        if len(points) != len(first["points"]):
+            raise ValueError(f"the model has {len(first['points'])} keypoints, not {len(points)}")
         # Two values for each keypoint: the model gives no keypoint score.
         packed = {"packed_keypoints": {"offset": len(FIELDS), "components": ["x", "y", "score"][: first["point_values"]]}}
         keypoint = {
@@ -54,14 +60,14 @@ def build_sidecar(
                 "estimator_type": "bottom_up",
                 "geometry": "2d",
                 "landmark_schema": landmark_schema,
-                "point_names": first["points"],
+                "point_names": points,
                 "skeletons": skeletons or [],
                 # The upstream predictor clamps each keypoint to the source image (utils/ops.py:845).
                 "decode": {"method": "coordinate", "clamp_keypoints": True},
             }
         }
     return {
-        "source": {"name": "ultralytics-exporter", "version": version},
+        "source": {"name": source, "version": version},
         "model_id": model_id,
         "display_name": display_name,
         "role": ROLES[first["task"]],

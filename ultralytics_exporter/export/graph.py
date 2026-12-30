@@ -7,6 +7,21 @@ from pathlib import Path
 import onnx
 
 
+def keypoint_names(count: int, by_class: dict | None) -> list[str]:
+    """The one name list of a pose model. `by_class` is `kpt_names` of ultralytics: the names for each class.
+
+    A model with no names gets the numbers that ultralytics itself gives when a dataset names no keypoint.
+    """
+    # The spec permits no whitespace and no `/` in a point name (V-post.keypoint.landmark_schema-3).
+    clean = [[re.sub(r"[\s/]+", "_", str(name)) for name in points] for points in (by_class or {0: range(count)}).values()]
+    first, *others = clean
+    if any(points != first for points in others):
+        raise ValueError("the classes have different keypoint names. A sidecar has one list of names.")
+    if len(first) != count:
+        raise ValueError(f"the model has {count} keypoints and {len(first)} keypoint names")
+    return first
+
+
 def read_graph(path: Path) -> dict:
     """The task, the input, the output, the class names and the keypoints of an ONNX file with one input and one output."""
     model = onnx.load(path)
@@ -33,15 +48,7 @@ def read_graph(path: Path) -> dict:
     }
     if facts["task"] == "pose":
         count, facts["point_values"] = ast.literal_eval(metadata["kpt_shape"])
-        # The numbers are the names that ultralytics itself gives when a dataset names no keypoint.
-        by_class = ast.literal_eval(metadata["kpt_names"]) if "kpt_names" in metadata else {0: range(count)}
-        # The spec permits no whitespace and no `/` in a point name (V-post.keypoint.landmark_schema-3).
-        first, *others = [[re.sub(r"[\s/]+", "_", str(name)) for name in points] for points in by_class.values()]
-        if any(points != first for points in others):
-            raise ValueError("the classes have different keypoint names. A sidecar has one list of names.")
-        if len(first) != count:
-            raise ValueError(f"the model has {count} keypoints and {len(first)} keypoint names")
-        facts["points"] = first
+        facts["points"] = keypoint_names(count, ast.literal_eval(metadata.get("kpt_names", "None")))
     return facts
 
 

@@ -29,6 +29,7 @@ writer and the parity code.
 | `research/` | The research notes and their sources. A module: its `AGENTS.md` holds the rules of a note. Its log is in `research/decisions/`. |
 | `ultralytics_exporter/` | The Python package: `families/` holds the plain values of each family, and in its `__init__.py` the settings and the file names that the families share, `export/` holds the export chain, `sidecar/` holds the sidecar writer (its command is in the docstring of `writer.py`), `parity/` holds the parity run, the check of NaN scores and missing keypoints, the overflow test of the fp16 files, and the comparison of fp16 with fp32 on the GPU with the node count of each EP (the commands are in the docstrings of `host.py`, `upstream.py`, `nan_score.py`, `fp16_overflow.py` and `fp16_gpu.py`) |
 | `export-env/` | The environment of the upstream library. Its `raw_export` command is in the docstring of `ultralytics_exporter/export/raw_export.py`. |
+| `plugin/` | The converter plugin of FreeMoCap for the models of users, with its own environment. It uses `export/` and `sidecar/build.py`. `tools/build_plugin.py` makes its zip. After a change of one of these, run `tests/check_plugin.py`: its docstring gives the steps ([ADR-VV3C](decisions/entries/VV3C-freemocap-plugin-for-models-of-users.md)). |
 | `exports/` | The export root: the sidecars and `lineage/`, the record of each ONNX file. The ONNX files are only on the local disk. `ultralytics_exporter/export/finalize.py` and the sidecar writer make this folder. |
 | `payloads/`, `handover/` | The hand-over bundle of each model, and the fields file of each bundle for `intake_bundle.py pack`. The `external` paths of a fields file start at the parent of `--root`: use `--root temp/intakes`. |
 | `tests/` | The tests of the exporter |
@@ -104,8 +105,9 @@ A blocked request fails the test.
 - The user decides each graph change of the graph review.
 - Never put an image or an ONNX file in git or in a PR.
 - Do not read the code of another branch of this repo or of another exporter. Work on `v2`.
-- `export-env/` alone pins `onnxruntime`, for the export of the upstream library
-  ([ADR-6HPC](decisions/entries/6HPC-onnx-runtime-in-the-export-environment.md)).
+- Only `export-env/` and `plugin/` pin `onnxruntime`, for the export of the upstream library
+  ([ADR-6HPC](decisions/entries/6HPC-onnx-runtime-in-the-export-environment.md),
+  [ADR-VV3C](decisions/entries/VV3C-freemocap-plugin-for-models-of-users.md)). Keep their versions equal.
 - You can push `v2` without a question each time. Never force-push it
   ([ADR-0D0B](decisions/entries/0D0B-kit-version-skipped-units-and-answers.md)).
 Change only the code that your task needs.

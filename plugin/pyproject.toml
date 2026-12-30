@@ -1,0 +1,50 @@
+# The converter plugin of FreeMoCap. `tools/build_plugin.py` makes its zip.
+# The packages are the ones of export-env/, with the packages of the screens and of the account.
+[project]
+name = "freemocap-ultralytics-plugin"
+version = "0.1.0"
+description = "Brings an Ultralytics model that you trained into FreeMoCap"
+license = "AGPL-3.0-only"
+requires-python = "==3.13.18"
+dependencies = [
+    "freemocap-plugin",
+    "ultralytics==8.4.234",
+    "torch==2.15.0",
+    "torchvision==0.29.2",
+    "numpy==2.5.5",
+    "onnx==1.22.0",
+    "onnxslim==0.1.99",
+    "onnxruntime==1.30.0",
+    "pydantic==2.14.3",
+    "pyyaml==6.0.3",
+    "ultralytics-platform==0.2.2",
+    "httpx2==2.18.1",
+]
+
+[tool.freemocap.plugin]
+name = "ultralytics"
+title = "Ultralytics"
+type = "converter"
+summary = "Converts a YOLO26 or YOLOv10 detect or pose model that you trained, from this computer or from your Ultralytics account."
+interface = "2.1.0-alpha.1"
+module = "ultralytics_plugin"
+systems = ["windows-x86_64"]
+writes = { sidecar = "2.0.0-alpha.2", pipeline = "2.0.0-alpha.3" }
+
+[tool.uv]
+# FreeMoCap starts the module from its folder, and a user can move that folder.
+package = false
+# Each package of PyPI is at least 14 days old on 2026-12-25, as in export-env/.
+exclude-newer = "2026-12-11T18:00:00Z"
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+# CPU wheels: the upstream exporter converts to fp16 only in a CPU export.
+[tool.uv.sources]
+freemocap-plugin = { path = "freemocap_plugin-0.1.0.dev0-py3-none-any.whl" }
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

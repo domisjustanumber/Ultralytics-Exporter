@@ -1,0 +1,52 @@
+"""Compare one picture in ultralytics and in the ONNX files of the convert step, for a model that has no parity run.
+
+It runs in the environment of export-env/, after `configure_upstream`. The predictor of ultralytics runs both, so a
+difference comes from the ONNX file. ONNX Runtime runs on the CPU here.
+"""
+
+from pathlib import Path
+
+import numpy as np
+
+from ultralytics_exporter.families import MAX_DETECTIONS, MIN_SCORE
+
+STRONGEST = 10  # The number of detections of ultralytics that must be in the result of the ONNX file.
+# In pixels of the model input. A file above its limit is damaged. The parity run has the exact limits.
+LIMITS = {"fp32": {"pixels": 0.05, "score": 0.001}, "fp16": {"pixels": 2.0, "score": 0.01}}
+
+
+def _rows(result) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The positions (box and keypoints), the scores and the classes of one result."""
+    boxes = result.boxes
+    positions = boxes.xyxy.numpy()
+    if result.keypoints is not None:
+        positions = np.column_stack([positions, result.keypoints.xy.numpy().reshape(len(positions), -1)])
+    return positions, boxes.conf.numpy(), boxes.cls.numpy()
+
+
+def compare(model, file: Path, picture: np.ndarray, image_size: int, batch: int) -> tuple[dict[str, float], int, np.ndarray]:
+    """The largest differences for the strongest detections, the count of detections of ultralytics at the normal score
+    limit, and a picture with the detections of ultralytics at the left and of the ONNX file at the right.
+
+    `model` is the result of `load`, and `picture` is BGR.
+    """
+    from ultralytics import YOLO
+
+    # A low limit: a picture with no known object also gives weak detections to compare.
+    settings = {"imgsz": image_size, "rect": False, "nms": False, "max_det": MAX_DETECTIONS, "device": "cpu", "verbose": False}
+    theirs = model.predict(picture, conf=1e-9, **settings)[0]
+    ours = YOLO(file, task=model.task).predict([picture] * batch, conf=1e-9, **settings)[0]
+    positions, scores, classes = _rows(theirs)
+    found, found_scores, found_classes = _rows(ours)
+    scale = image_size / max(picture.shape[:2])
+    worst = {"pixels": 0.0, "score": 0.0}
+    for i in np.argsort(-scores)[:STRONGEST]:
+        same = found_classes == classes[i]
+        if not same.any():
+            return {"pixels": np.inf, "score": np.inf}, 0, picture
+        distance = np.abs(found[same] - positions[i]).max(axis=1) * scale
+        nearest = distance.argmin()
+        worst["pixels"] = max(worst["pixels"], float(distance[nearest]))
+        worst["score"] = max(worst["score"], float(abs(found_scores[same][nearest] - scores[i])))
+    shown = [result[result.boxes.conf >= MIN_SCORE].plot() for result in (theirs, ours)]
+    return worst, len(theirs.boxes[theirs.boxes.conf >= MIN_SCORE]), np.hstack(shown)
