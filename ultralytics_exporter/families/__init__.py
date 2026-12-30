@@ -27,8 +27,16 @@ def load_family(name: str) -> ModuleType:
     return importlib.import_module(f"{__name__}.{name}")
 
 
+def file_name(stem: str, precision: str, batch: int = BATCH) -> str:
+    return f"{stem}_b{batch}_{precision}.onnx"
+
+
+def model_stem(family, size: str) -> str:
+    return f"{family.MODEL_ID}-{size}"
+
+
 def onnx_name(family, size: str, precision: str, batch: int = BATCH) -> str:
-    return f"{family.MODEL_ID}-{size}_b{batch}_{precision}.onnx"
+    return file_name(model_stem(family, size), precision, batch)
 
 
 def published_onnx(family, root: Path, size: str, precision: str) -> Path:

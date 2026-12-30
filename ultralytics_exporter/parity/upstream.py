@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from ultralytics_exporter.export.raw_export import configure_upstream, load_strict
+from ultralytics_exporter.export.convert import configure_upstream, load
 from ultralytics_exporter.families import IMAGE_SIZE, MAX_DETECTIONS, MIN_SCORE, PRECISIONS, SIZES, load_family
 
 NO_THRESHOLD = 1e-9
@@ -55,7 +55,7 @@ def reference(family, checkpoints: Path, work: Path, size: str, images: dict) ->
     name, sha256 = family.CHECKPOINTS[size]
     found = {}
     with tempfile.TemporaryDirectory(dir=work) as folder:
-        model = load_strict(Path(shutil.copy(checkpoints / name, folder)), sha256, family.TASK)
+        model = load(Path(shutil.copy(checkpoints / name, folder)), sha256)
 
         def predict(image: np.ndarray, min_score: float):
             return model.predict(

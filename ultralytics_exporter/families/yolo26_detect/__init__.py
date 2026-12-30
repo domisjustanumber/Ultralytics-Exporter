@@ -14,9 +14,9 @@ CHECKPOINTS = {
 PARITY_IMAGES = {}  # The parity run needs only the shared images.
 
 DISPLAY_NAME = "YOLO26"
-ROLE = ["object_detector"]
 SIDECAR_FOLDER = "detectors/object_detectors/yolo26"
-OUTPUT_FIELDS = {"fields": ["x1", "y1", "x2", "y2", "score", "class_index"]}
+LANDMARK_SCHEMA = None
+SKELETONS = None
 TRAINING_DATA = [
     {
         "name": "COCO 2017 (train2017)",

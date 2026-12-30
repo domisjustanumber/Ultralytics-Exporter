@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ultralytics_exporter.export.raw_export import configure_upstream
+from ultralytics_exporter.export.convert import configure_upstream
 from ultralytics_exporter.families import IMAGE_SIZE, MIN_SCORE, load_family, sidecar_path
 from ultralytics_exporter.parity.upstream import POINTS, decode_rows
 

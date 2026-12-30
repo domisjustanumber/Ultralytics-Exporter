@@ -26,7 +26,7 @@ def make_files(root, output_shape=(3, 300, 6), names="{0: 'person', 1: 'no'}", o
             x = helper.make_tensor_value_info("images", TensorProto.FLOAT, [3, 3, 640, 640])
             y = helper.make_tensor_value_info("output0", TensorProto.FLOAT, shape)
             model = helper.make_model(helper.make_graph([helper.make_node("Identity", ["images"], ["output0"])], "g", [x], [y]))
-            helper.set_model_props(model, {"names": names, **dict(more)})
+            helper.set_model_props(model, {"names": names, "task": family.TASK, "kpt_shape": "[17, 3]", **dict(more)})
             onnx.save(model, folder / name)
 
 

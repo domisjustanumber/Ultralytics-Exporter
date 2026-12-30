@@ -19,12 +19,8 @@ CHECKPOINTS = {
 PARITY_IMAGES = {"crop_left_top": {"op": "crop", "from": ["coco_000000000872"], "box": [200, 200, 621, 640]}}
 
 DISPLAY_NAME = "YOLO26 Pose"
-ROLE = ["object_detector", "keypoint_detector"]
 SIDECAR_FOLDER = "detectors/keypoint_detectors/yolo26/coco17"
-OUTPUT_FIELDS = {
-    "fields": ["x1", "y1", "x2", "y2", "score", "class_index"],
-    "packed_keypoints": {"offset": 6, "components": ["x", "y", "score"]},
-}
+LANDMARK_SCHEMA = "COCO17"
 # The skeleton that the upstream `Annotator` draws (utils/plotting.py:425-445), as names.
 EDGES = [
     ["left_ankle", "left_knee"],
@@ -47,12 +43,4 @@ EDGES = [
     ["left_ear", "left_shoulder"],
     ["right_ear", "right_shoulder"],
 ]
-KEYPOINT = {
-    "estimator_type": "bottom_up",
-    "geometry": "2d",
-    "landmark_schema": "COCO17",
-    "point_names": [],  # The writer reads the names from the graph.
-    "skeletons": [{"name": "coco_17", "edges": EDGES}],
-    # The upstream predictor clamps each keypoint to the source image (utils/ops.py:845).
-    "decode": {"method": "coordinate", "clamp_keypoints": True},
-}
+SKELETONS = [{"name": "coco_17", "edges": EDGES}]
