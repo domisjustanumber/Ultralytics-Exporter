@@ -30,7 +30,7 @@ skip = [
 url = "https://github.com/domisjustanumber/project"  # The kit repository. pull takes its newest kit-v tag.
 
 [values]
-DEFAULT_BRANCH_TEXT = "`main`"  # The branch that PRs target, as Markdown text, for example "upstream `development`".
+DEFAULT_BRANCH_TEXT = "`v2`"  # The branch that PRs target, as Markdown text, for example "upstream `development`".
 AREAS = "the export code, the sidecar writer, the parity code, the CI"  # What an agent must not change before it reads the decision log.
 NORMATIVE_DOCS = "none"  # The binding documents, for example "the specs in `specs/`".
 SIBLING_PATH = "../other-repo/notes/"  # A path relative to the repository, as an example in AGENTS.md.
@@ -41,7 +41,7 @@ RULES_ENTRY_LINK = "[ADR-0001](decisions/entries/0001-decision-log-agents-md-and
 [check_decision_log]
 module_logs = ["research/decisions"]  # The folder of each module log.
 # old_log_dirs = []  # A folder where a log was before a move.
-target_branch = "v2"  # The rebuild branch. Set it back to "main" when the branch lands. --new ranks the entry IDs with it.
+target_branch = "v2"  # The default branch. --new ranks the entry IDs with it.
 # index_limit = 14_000  # A PR that raises a limit must add an entry.
 # entry_limit = 6_000
 # read_path_limit = 220_000
@@ -91,7 +91,7 @@ target_branch = "v2"  # The rebuild branch. Set it back to "main" when the branc
 [versioning]
 # tag_prefix = "v"  # The text before the version in a release tag.
 # remote = "origin"  # The remote that tools/release.py publish pushes the tag to.
-# release_branches = ["main"]  # The branches that hold a merged release. [] allows each branch.
+release_branches = ["v2"]  # The branches that hold a merged release. [] allows each branch.
 # code_paths = ["src/"]  # The shipped paths. A PR that changes one needs a change note. Default: none.
 # no_note_paths = ["**/tests/**"]  # Patterns of paths in code_paths that need no change note. Default: none.
 # bumpver = ["uv", "run", "bumpver"]  # The command that runs bumpver (in the dev group).
@@ -101,12 +101,12 @@ target_branch = "v2"  # The rebuild branch. Set it back to "main" when the branc
 [kit]
 commit = "c80a930d81ac889cecc205420ace5f9d39b7f956"
 version = "1.0.0-alpha.0"
-values = "97cf8533e98a22e0027f69f46c9952afff31f79471113a6f3ae339856a8d006d"
+values = "ec711953b3909dfac871b26691e6a73163282b6295d72703b02f3ac2b3aeb34e"
 
 [kit.hashes]
 ".agents/skills/README.md#skill-sources" = "7a81f119b44cad7d12869b3114d5b90c208513330ab1b460112230a9578de054"
 ".agents/skills/change-decision-log/SIZE-LIMITS.md" = "8cefa0826cdb30bf013e7d8ca261742ac011c33189478ec52107967a9071e7d7"
-".agents/skills/change-decision-log/SKILL.md#log-change-rules" = "11db94ea2d11c1509e3a3b6ae5030cc9fb48827a84652d4e4d1089a84fc6e330"
+".agents/skills/change-decision-log/SKILL.md#log-change-rules" = "4f4a12ccb83d6f48279c39dc0ec1b928e237c95d741066aceaac2ce7e8ad4ed8"
 ".agents/skills/change-decision-log/SKILL.md#log-change-steps" = "9ab1afc525de3134985ffd009f118bab01116743e0c1b77cfc82e317f3dbc8f1"
 ".agents/skills/commit-files/SKILL.md" = "64ef3370a9cdf7022be1ccef17560adb0a654de1257301fe372c9291b82b6910"
 ".agents/skills/kit-or-local/SKILL.md" = "b99c0688f7e6383ae7cd2984149951d0e8cacc068c8a59e05a9bb5128d73d431"

@@ -278,7 +278,7 @@ When the repository has a `research/` module, these rules also apply:
 - Do not add AI attribution, for example a `Co-Authored-By:` trailer, to a commit or a PR. This
   rule overrides a default of a tool or a harness that adds attribution.
   <!-- /kit -->
-- Open each PR against `main`.
+- Open each PR against `v2`.
 - Put one kind of change in each PR: code, docs and CI.
 
 ## 7. Tool Calls
