@@ -47,8 +47,10 @@ def largest_value(fp32: Path, fp16: Path, tensors: np.ndarray) -> tuple[float, s
     constants = {t.name: float(np.abs(numpy_helper.to_array(t)).max()) for t in model.graph.initializer if t.name in wanted and t.dims != [0]}
     for index, name in enumerate(names):
         model.graph.node.append(helper.make_node("Abs", [name], [f"abs_{index}"]))
-        model.graph.node.append(helper.make_node("ReduceMax", [f"abs_{index}"], [f"max_{index}"], keepdims=0))
-        model.graph.output.append(helper.make_tensor_value_info(f"max_{index}", TensorProto.FLOAT, []))
+        # ReduceMax drops a NaN on the CPU EP, and ReduceSum keeps it.
+        for kind in ("Max", "Sum"):
+            model.graph.node.append(helper.make_node(f"Reduce{kind}", [f"abs_{index}"], [f"{kind}_{index}"], keepdims=0))
+            model.graph.output.append(helper.make_tensor_value_info(f"{kind}_{index}", TensorProto.FLOAT, []))
     options = onnxruntime.SessionOptions()
     options.intra_op_num_threads = 1
     options.graph_optimization_level = onnxruntime.GraphOptimizationLevel.ORT_DISABLE_ALL
@@ -57,10 +59,12 @@ def largest_value(fp32: Path, fp16: Path, tensors: np.ndarray) -> tuple[float, s
         onnx.save(model, probe)
         session = onnxruntime.InferenceSession(probe, options, providers=["CPUExecutionProvider"])
         source = session.get_inputs()[0].name
-        maxima = [f"max_{index}" for index in range(len(names))]
-        runs = [session.run(maxima, {source: group}) for group in batches(tensors)]
+        outputs = [f"{kind}_{index}" for kind in ("Max", "Sum") for index in range(len(names))]
+        runs = np.array([session.run(outputs, {source: group}) for group in batches(tensors)], np.float64)
         del session
-    values = dict(zip(names, np.max(np.array(runs, np.float64), axis=0).tolist(), strict=True)) | constants
+    maxima, sums = np.split(runs, 2, axis=1)
+    largest = np.where(np.isnan(sums), np.nan, maxima).max(axis=0)
+    values = dict(zip(names, largest.tolist(), strict=True)) | constants
     if source in wanted:
         values[source] = float(np.abs(tensors).max())
     # A NaN has no order, so it counts as the largest value.

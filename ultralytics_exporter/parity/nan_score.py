@@ -17,6 +17,7 @@ import numpy as np
 
 from ultralytics_exporter.export.convert import configure_upstream
 from ultralytics_exporter.families import IMAGE_SIZE, MIN_SCORE, load_family, sidecar_path
+from ultralytics_exporter.parity.pairs import given
 from ultralytics_exporter.parity.upstream import POINTS, decode_rows
 
 NAN, INF = float("nan"), float("inf")
@@ -53,10 +54,10 @@ def crafted_rows(task: str) -> np.ndarray:
 
 
 def mark_missing(rows: np.ndarray) -> np.ndarray:
-    """A keypoint with a coordinate that is not finite, or with a score that is not above 0, becomes NaN, NaN, 0."""
+    """A missing keypoint becomes NaN, NaN, 0."""
     rows = rows.copy()
     points = rows[:, 6:].reshape(len(rows), -1, 3)
-    points[~(np.isfinite(points[..., :2]).all(-1) & (points[..., 2] > 0))] = [NAN, NAN, 0]
+    points[~given(points)] = [NAN, NAN, 0]
     rows[:, 6:] = points.reshape(len(rows), -1)
     return rows
 

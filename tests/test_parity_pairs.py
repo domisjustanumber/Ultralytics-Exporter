@@ -27,6 +27,12 @@ def test_one_row_pairs_only_one_time():
     assert compare(np.array([A, A]), np.array([A]))[1].tolist() == [A]
 
 
+def test_the_largest_overlap_pairs_first():
+    near = [0, 0, 10, 8, 0.5, 0]
+    found, lost, gained = compare(np.array([near, A]), np.array([A]))
+    assert (found["box"], lost.tolist(), len(gained)) == (0.0, [near], 0)
+
+
 def test_the_export_error_holds_a_row_that_falls_below_the_threshold():
     low = [0, 0, 10, 10.25, 0.24, 0]
     high = [*A[:4], 0.27, 0]

@@ -6,7 +6,7 @@ This repository brings models of [Ultralytics](https://github.com/ultralytics/ul
 - **The FreeMoCap plugin** converts a model that you trained.
 - **The exporter** converts the YOLO26 detect and pose models that Ultralytics publishes.
 
-The two parts use the same convert step. The result is an ONNX file and a sidecar. A sidecar is a YAML file
+The two parts use the same convert step. The end result is ONNX files and a sidecar. A sidecar is a YAML file
 that tells skellytracker, the tracker of FreeMoCap, how to run the model.
 
 This project is not a product of Ultralytics.
@@ -40,13 +40,16 @@ uv run python tools/build_plugin.py temp/plugin.zip
 
 ## The exporter
 
-You need [uv](https://docs.astral.sh/uv/). Put the checkpoint `yolo26n.pt` of Ultralytics in a folder.
+You need Windows, 64-bit (x86-64), and [uv](https://docs.astral.sh/uv/). Put the checkpoint `yolo26n.pt` of Ultralytics in a folder.
 Then run:
 
 ```
 uv sync --project export-env
-uv run --project export-env --no-sync python -m ultralytics_exporter.export.raw_export --family yolo26_detect --checkpoints <folder> --out temp/raw --sizes n
+uv run --project export-env --no-sync python -m ultralytics_exporter.export.raw_export --family yolo26_detect --checkpoints <folder> --out temp/raw --sizes n --batches 3
 ```
+
+This command writes two ONNX files, one in full precision (`fp32`) and one in half precision (`fp16`). It writes no
+sidecar: `ultralytics_exporter/sidecar/writer.py` writes the sidecar of all sizes.
 
 The sizes are `n`, `s`, `m`, `l` and `x`. For the pose models, use `--family yolo26_pose` and the `-pose.pt` checkpoints.
 

@@ -19,5 +19,8 @@ jobs:
         with:
           version: "0.13.7" # The version of doc-checks.yml.
           python-version: "3.13.18"
-      - run: uv sync --frozen
+      # --locked fails when a lock is not the lock of its pyproject.toml.
+      - run: uv sync --locked
+      - run: uv lock --check --project export-env
+      - run: uv lock --check --project plugin
       - run: uv run --no-sync pytest tests

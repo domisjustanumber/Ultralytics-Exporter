@@ -4,6 +4,8 @@ The gates come from the workflow page `parity.md` of skellyspecs, and each gate 
 
 - the input tensor of skellytracker equals the upstream tensor;
 - each raw value is within RAW_LIMIT of the value that ONNX Runtime gives for the upstream tensor;
+- the export error of each fp32 file (see the next item) is within RAW_LIMIT of fp32 too. Without this gate, a file that
+  is not equal to the upstream model gives itself a large limit. An fp16 file is compared with its fp32 file in `fp16_gpu.py`;
 - each final row, with its keypoints, is within the export error of the same size and precision (`final_limit`):
   the upstream decode of the ONNX output against the upstream result. A coordinate can differ by one float32 step
   at the model input size more, because the upstream maps it in float32 and skellytracker in float64. A row that
@@ -58,7 +60,7 @@ def code_commit() -> str:
     def git(*words: str) -> str:
         return subprocess.run(["git", *words], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
 
-    if changed := git("status", "--porcelain", "--", "ultralytics_exporter", "uv.lock"):
+    if changed := git("status", "--porcelain", "--", "ultralytics_exporter", "pyproject.toml", "uv.lock", "export-env"):
         raise RuntimeError(f"commit the code before a run that records its commit:\n{changed}")
     return git("rev-parse", "HEAD")
 
@@ -134,6 +136,11 @@ def stored_arrays(key: str, output: str, raw: np.ndarray, final: np.ndarray, sid
     return arrays
 
 
+def export_failures(error: dict[str, float], limit: dict[str, float]) -> list[str]:
+    """The failures of the export error of an fp32 file. A NaN fails."""
+    return [f"the export error of {name} is {value}, above {limit[name]}" for name, value in error.items() if not value <= limit[name]]
+
+
 def final_failures(measured: dict[str, float], limit: dict[str, float], step: float, alone: list[tuple[str, float]], min_score: float) -> list[str]:
     """The failures of the final values. `not <=` and not `>`: a NaN fails.
 
@@ -180,6 +187,8 @@ def check_file(family, version: str, root: Path, size: str, precision: str, imag
         arrays |= stored_arrays(key, output, raw[index], final, sidecar)
     limit, measured = largest(export_gaps), largest(host_gaps)
     step = float(np.spacing(np.float32(max(tensors.shape[2:]))))
+    if precision == "fp32":
+        failures += export_failures(limit, raw_limit)
     failures += final_failures(measured, limit, step, alone, sidecar.object.decode.min_score)
     print(
         f"{size} {precision}: {sum(len(upstream[f'{key}__final']) for key in images)} rows; "
@@ -223,6 +232,8 @@ def check(family, root: Path, image_list: Path, work: Path, out: Path) -> list[s
         for name in ("upstream", "raw", "decoded"):
             with np.load(work / f"{name}-{size}.npz") as file:
                 upstream |= dict(file)
+        if upstream["raw_sha256"] != sha256((work / f"raw-{size}.npz").read_bytes()):
+            raise ValueError(f"{size}: the upstream decode is of other raw values: run `upstream.py decode` again")
         failures += [f"{size}: {problem}" for problem in check_branches(images, upstream)]
         for precision in PRECISIONS:
             arrays, item, problems = check_file(family, version, root, size, precision, images, upstream)

@@ -11,6 +11,7 @@ The docstring of `host.py` gives the other steps.
 """
 
 import argparse
+import hashlib
 import shutil
 import tempfile
 from pathlib import Path
@@ -73,7 +74,8 @@ def reference(family, checkpoints: Path, work: Path, size: str, images: dict) ->
 
 
 def decode(family, work: Path, size: str, images: dict) -> None:
-    with np.load(work / f"raw-{size}.npz") as file:
+    path = work / f"raw-{size}.npz"
+    with np.load(path) as file:
         raw = dict(file)
     found = {
         f"{key}__onnx_{name}_{precision}": decode_rows(raw[f"{key}__raw_{precision}"], image, min_score, family.TASK)
@@ -81,7 +83,8 @@ def decode(family, work: Path, size: str, images: dict) -> None:
         for key, image in images.items()
         for name, min_score in (("all", NO_THRESHOLD), ("final", MIN_SCORE))
     }
-    np.savez(work / f"decoded-{size}.npz", **found)
+    # `host.py check` refuses the decode of older raw values.
+    np.savez(work / f"decoded-{size}.npz", raw_sha256=np.array(hashlib.sha256(path.read_bytes()).hexdigest()), **found)
     print(f"decoded {size}: {len(found)} results")
 
 

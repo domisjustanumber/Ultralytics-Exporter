@@ -31,6 +31,10 @@ def equal_exports(names: list[str], runs: list[Path]) -> dict[str, str]:
         same = {sha256_without_date(run / name) for run in runs}
         if len(same) != 1:
             raise ValueError(f"{name}: needs two equal exports")
+        # The record gives this version, so the file must have it.
+        version = {p.key: p.value for p in onnx.load(runs[0] / name).metadata_props}.get("version")
+        if version != UPSTREAM["version"]:
+            raise ValueError(f"{name}: made by ultralytics {version}, and the record says {UPSTREAM['version']}")
         hashes[name] = same.pop()
     return hashes
 

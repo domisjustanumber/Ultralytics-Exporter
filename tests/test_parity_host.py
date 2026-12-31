@@ -5,7 +5,7 @@ import pytest
 
 from ultralytics_exporter.families import SIZES, yolo26_detect
 from ultralytics_exporter.parity import host
-from ultralytics_exporter.parity.host import PACKED_ROWS, check_branches, final_failures, stored_rows
+from ultralytics_exporter.parity.host import PACKED_ROWS, check_branches, export_failures, final_failures, stored_rows
 
 
 def sidecar(packed: bool) -> SimpleNamespace:
@@ -31,6 +31,12 @@ def test_a_final_value_that_is_nan_fails_and_a_coordinate_has_the_rounding_allow
     assert len(final_failures({"box": np.nan, "score": np.nan}, limit, 0.1, [("a", np.nan)], 0.25)) == 3
 
 
+def test_a_large_export_error_fails() -> None:
+    limit = {"box": 0.05, "score": 0.0001}
+    assert export_failures({"box": 0.05, "score": 0.0001}, limit) == []
+    assert len(export_failures({"box": 40.0, "score": np.nan}, limit)) == 2
+
+
 def test_each_side_of_an_image_must_have_a_clamped_box_and_a_clamped_keypoint() -> None:
     images = {"a": np.zeros((40, 80, 3), np.uint8), "none": np.zeros((4, 4, 3), np.uint8)}
     box, inside = [0, 0, 80, 40, 0.9, 0], [5, 5, 60, 30, 0.9, 0]
@@ -49,6 +55,8 @@ def test_each_side_of_an_image_must_have_a_clamped_box_and_a_clamped_keypoint() 
 def test_a_failed_check_writes_no_reference_file(tmp_path, monkeypatch, problems) -> None:
     for name in ("images", *(f"{step}-{size}" for step in ("upstream", "raw", "decoded") for size in SIZES)):
         np.savez(tmp_path / f"{name}.npz", torch="0")
+    for size in SIZES:
+        np.savez(tmp_path / f"decoded-{size}.npz", raw_sha256=host.sha256((tmp_path / f"raw-{size}.npz").read_bytes()))
     monkeypatch.setattr(host, "code_commit", lambda: "c" * 40)
     monkeypatch.setattr(host, "manifest_images", lambda *_: [])
     monkeypatch.setattr(host, "load_sidecar", lambda *_: SimpleNamespace(source=SimpleNamespace(version="0")))
@@ -57,3 +65,6 @@ def test_a_failed_check_writes_no_reference_file(tmp_path, monkeypatch, problems
     failures = host.check(yolo26_detect, tmp_path, tmp_path, tmp_path, tmp_path / "out")
     assert len(failures) == 10 * len(problems)
     assert len(list(tmp_path.glob("out/*"))) == (0 if problems else 11)
+    np.savez(tmp_path / "raw-n.npz", torch="1")
+    with pytest.raises(ValueError, match="other raw values"):
+        host.check(yolo26_detect, tmp_path, tmp_path, tmp_path, tmp_path / "out")

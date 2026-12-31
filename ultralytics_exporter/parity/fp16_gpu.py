@@ -22,7 +22,7 @@ from skellytracker.core.eps.session import build_session
 from ultralytics_exporter.families import BATCH as BATCH  # The evidence script of ADR-GPY0 reads it here.
 from ultralytics_exporter.families import MIN_SCORE, PRECISIONS, SIZES, load_family, published_onnx
 from ultralytics_exporter.parity.batches import run_rows, upstream_tensors
-from ultralytics_exporter.parity.pairs import iou
+from ultralytics_exporter.parity.pairs import given, pair
 
 SCORE_MEAN, SHARE = 0.05, 0.1
 MIN_IOU, MOVE, DIAGONAL = 0.9, 1.0, 0.01  # a box; px, for a box and a keypoint; a part of the diagonal of the fp32 box
@@ -63,17 +63,6 @@ def judge(family, root: Path, work: Path, size: str, eps: list[str], tensors: np
     return passes
 
 
-def pair(first: np.ndarray, second: np.ndarray) -> list[tuple[int, int, float]]:
-    """The pairs `index, index, IoU` of the rows of one input: one class, the largest IoU first, an IoU above 0."""
-    overlap = np.array([np.where(second[:, 5] == row[5], iou(row[:4], second[:, :4]), 0.0) for row in first])
-    pairs = []
-    while overlap.size and overlap.max() > 0:
-        a, b = np.unravel_index(overlap.argmax(), overlap.shape)
-        pairs.append((int(a), int(b), float(overlap[a, b])))
-        overlap[a], overlap[:, b] = 0.0, 0.0
-    return pairs
-
-
 def lost_inputs(reference: np.ndarray, other: np.ndarray) -> int:
     """The count of the inputs with only finite values in `reference` and a value in `other` that is not finite."""
     finite = [np.isfinite(rows).all(axis=(1, 2)) for rows in (reference, other)]
@@ -92,8 +81,7 @@ def compare(reference: np.ndarray, other: np.ndarray) -> dict:
             boxes.append(overlap < MIN_IOU and np.abs(a[i, :4] - b[j, :4]).max() > MOVE)
             first, second = a[i, 6:].reshape(-1, 3), b[j, 6:].reshape(-1, 3)
             point_scores += list(np.abs(second[:, 2] - first[:, 2]))
-            # A keypoint is missing when its score is not above 0 or a coordinate is not finite ("Decoded keypoints").
-            here = [(side[:, 2] > 0) & np.isfinite(side).all(axis=1) for side in (first, second)]
+            here = given(first), given(second)
             with np.errstate(invalid="ignore"):
                 near = np.linalg.norm(first[:, :2] - second[:, :2], axis=1) <= max(MOVE, DIAGONAL * np.hypot(*(a[i, 2:4] - a[i, :2])))
             points += list(~(here[0] & here[1] & near)[here[0] | here[1]])

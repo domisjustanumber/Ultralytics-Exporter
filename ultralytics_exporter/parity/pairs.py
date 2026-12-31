@@ -10,18 +10,33 @@ def iou(box: np.ndarray, boxes: np.ndarray) -> np.ndarray:
     return np.divide(shared, union, out=np.zeros_like(shared), where=union > 0)
 
 
+def pair(first: np.ndarray, second: np.ndarray) -> list[tuple[int, int, float]]:
+    """The pairs `index, index, IoU` of the rows of one image: one class, the largest IoU first, an IoU above 0."""
+    overlap = np.array([np.where(second[:, 5] == row[5], iou(row[:4], second[:, :4]), 0.0) for row in first])
+    pairs = []
+    while overlap.size and overlap.max() > 0:
+        a, b = np.unravel_index(overlap.argmax(), overlap.shape)
+        pairs.append((int(a), int(b), float(overlap[a, b])))
+        overlap[a], overlap[:, b] = 0.0, 0.0
+    return pairs
+
+
+def given(points: np.ndarray) -> np.ndarray:
+    """True for each keypoint `x, y, score` that is not missing: its score is above 0 and its coordinates are finite."""
+    return (points[..., 2] > 0) & np.isfinite(points[..., :2]).all(axis=-1)
+
+
 def gaps(a: np.ndarray, b: np.ndarray) -> dict[str, float]:
     """The largest difference of two rows `x1, y1, x2, y2, score, class`, with `x, y, score` of each keypoint after them.
 
-    A keypoint is missing when its score is not above 0 or a coordinate is not finite. A missing keypoint has the
-    score 0, and its coordinates are not compared.
+    A missing keypoint (see `given`) has the score 0, and its coordinates are not compared.
     """
     found = {"box": float(np.abs(a[:4] - b[:4]).max()), "score": float(abs(a[4] - b[4]))}
     if len(a) > 6:
         points = np.stack([a[6:].reshape(-1, 3), b[6:].reshape(-1, 3)])
-        given = (points[..., 2] > 0) & np.isfinite(points[..., :2]).all(axis=-1)
-        both = given.all(axis=0)
-        scores = np.where(given, points[..., 2], 0.0)
+        here = given(points)
+        both = here.all(axis=0)
+        scores = np.where(here, points[..., 2], 0.0)
         found["keypoint"] = float(np.abs(points[0, both, :2] - points[1, both, :2]).max(initial=0.0))
         found["keypoint_score"] = float(np.abs(scores[0] - scores[1]).max())
     return found
@@ -36,21 +51,12 @@ def compare(first: np.ndarray, second: np.ndarray) -> tuple[dict[str, float], np
     """Compare two arrays of rows (see `gaps`).
 
     Give the largest differences of the pairs, the rows that only `first` has and the rows that only `second` has.
-    A row pairs with the free row of the same class that has the largest IoU, and the IoU must be above 0.
     """
     first, second = np.asarray(first, np.float64), np.asarray(second, np.float64)
-    free = np.ones(len(second), bool)
-    found = [gaps(np.zeros(first.shape[1]), np.zeros(first.shape[1]))]
-    alone = np.zeros(len(first), bool)
-    for index, row in enumerate(first):
-        overlap = np.where(free & (second[:, 5] == row[5]), iou(row[:4], second[:, :4]), 0.0)
-        if not overlap.size or overlap.max() <= 0:
-            alone[index] = True
-            continue
-        other = int(overlap.argmax())
-        free[other] = False
-        found.append(gaps(row, second[other]))
-    return largest(found), first[alone], second[free]
+    pairs = pair(first, second)
+    none = np.zeros(first.shape[1])  # So that no pair gives the difference 0.
+    found = [gaps(none, none)] + [gaps(first[a], second[b]) for a, b, _ in pairs]
+    return largest(found), np.delete(first, [a for a, _, _ in pairs], axis=0), np.delete(second, [b for _, b, _ in pairs], axis=0)
 
 
 def export_error(upstream: np.ndarray, exported: np.ndarray, all_upstream: np.ndarray, all_exported: np.ndarray) -> dict[str, float]:
