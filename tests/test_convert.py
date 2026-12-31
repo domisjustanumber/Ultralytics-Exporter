@@ -86,19 +86,14 @@ def test_a_source_without_a_checkpoint_is_refused(tmp_path):
             step.find_checkpoint(source)
 
 
-def test_no_checkpoint_loads_when_the_hash_or_the_safe_load_is_wrong(tmp_path, monkeypatch):
-    def forbidden(checkpoint):
-        raise AssertionError("the checkpoint was loaded")
+def test_no_checkpoint_is_read_when_the_hash_is_wrong(tmp_path, monkeypatch):
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("the checkpoint was read")
 
-    tasks = SimpleNamespace(SAFE_LOAD=False, _SafeLoad=SimpleNamespace(SUPPORTED=True))
-    monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=forbidden))
-    monkeypatch.setitem(sys.modules, "ultralytics.nn", SimpleNamespace(tasks=tasks))
-    monkeypatch.setitem(sys.modules, "ultralytics.utils", SimpleNamespace(downloads=SimpleNamespace()))
+    monkeypatch.setattr(step, "read_checkpoint", forbidden)
     (tmp_path / "best.pt").write_bytes(b"weights")
     with pytest.raises(ValueError, match="SHA-256"):
         step.load(tmp_path / "best.pt", "0" * 64)
-    with pytest.raises(RuntimeError, match="safe load is off"):
-        step.load(tmp_path / "best.pt")
 
 
 def user_model(names, *, task="detect", yaml=None, imgsz=640, kpt_names=None):

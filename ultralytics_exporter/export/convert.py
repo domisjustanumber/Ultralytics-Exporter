@@ -11,16 +11,16 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+from ultralytics_exporter.export.checkpoint import UnsupportedError, read_checkpoint
 from ultralytics_exporter.export.graph import keypoint_names, read_graph, remove_description
 from ultralytics_exporter.export.node_order import sort_nodes
 from ultralytics_exporter.families import BATCH, IMAGE_SIZE, MAX_DETECTIONS, PRECISIONS, file_name
 
 QUANTIZE = {"fp32": 32, "fp16": 16}
-HEADS = {"detect": ("Detect", "v10Detect"), "pose": ("Pose", "Pose26")}
 
 
 def configure_upstream(folder: Path) -> None:
-    """Call it before the first import of ultralytics: only safe loads, no usage data, no automatic install, no settings in
+    """Call it before the first import of ultralytics: no usage data, no automatic install, no settings in
     the user folder."""
     config = (folder / "ultralytics-config").resolve()
     config.mkdir(parents=True, exist_ok=True)
@@ -38,16 +38,14 @@ def find_checkpoint(source: Path) -> Path:
 
 
 def _refuse(*_args, **_kwargs):
-    raise PermissionError("a checkpoint can name an address or a file, and this process opens neither")
+    raise PermissionError("this process downloads nothing")
 
 
 def load(checkpoint: Path, sha256: str | None = None):
     """Load a detect or pose model that has a one-to-one head.
 
-    A checkpoint is a pickle, and a pickle can run code. The safe load of ultralytics builds only known model classes.
-    But it can call these classes with a path of the file, and ultralytics later opens the dataset that the file names.
-    So here nothing reads a YAML file or downloads (tests/check_convert.py has a hostile file for each).
-    A published checkpoint also has a known `sha256`, and each key of it must match a parameter of the model.
+    A file of a user can be hostile, so ultralytics gets a new network with the numbers of the file, and never the file
+    itself. A published checkpoint has a known `sha256`, and only its ONNX files name its dataset.
     """
     if sha256 and hashlib.sha256(checkpoint.read_bytes()).hexdigest() != sha256:
         raise ValueError(f"{checkpoint.name}: the SHA-256 is not the value of the family")
@@ -55,27 +53,19 @@ def load(checkpoint: Path, sha256: str | None = None):
     from ultralytics.nn import tasks
     from ultralytics.utils import downloads
 
-    # Without these two, ultralytics does a full pickle load and gives no message.
-    if not (tasks.SAFE_LOAD and tasks._SafeLoad.SUPPORTED):
-        raise RuntimeError("the safe load is off: call configure_upstream before the first import of ultralytics")
     downloads.safe_download = _refuse  # For the whole process: YOLO_OFFLINE does not stop each download.
     try:
-        with mock.patch.object(tasks, "yaml_model_load", _refuse):
-            model = YOLO(checkpoint)
-        head = model.model.model[-1]
+        content = read_checkpoint(checkpoint, keep=("data",) if sha256 else ())
+    except UnsupportedError:
+        raise
     except Exception as error:  # A file can hold anything, so the error can have each type.
         raise ValueError(
-            "the safe load refuses the checkpoint. It is damaged, it comes from a newer release of ultralytics, or it holds "
-            "more than a known ultralytics model"
+            "the exporter cannot read the checkpoint. It is damaged, it comes from another release of ultralytics, or it is not a "
+            "model of ultralytics"
         ) from error
-    if type(head).__name__ not in HEADS.get(model.task, ()):
-        raise ValueError(f"a {model.task} model with the head {type(head).__name__} is not supported: only detect and pose")
-    if getattr(head, "one2one_cv2", None) is None:
-        raise ValueError("the model has no one-to-one head, so it needs NMS. YOLO26 has this head. YOLO11 and YOLOv8 do not.")
-    if sha256:
-        type(model.model)(model.model.yaml, verbose=False).load_state_dict(model.model.state_dict(), strict=True)
-    else:
-        model.overrides["data"] = None  # A path or an address on the computer that trained the model.
+    with mock.patch.object(tasks, "torch_safe_load", lambda *_args, **_kwargs: (content, str(checkpoint))):
+        model = YOLO(checkpoint)
+    model.overrides.setdefault("data", None)  # With no value, ultralytics looks for a dataset.
     return model
 
 

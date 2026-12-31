@@ -36,6 +36,7 @@ writes = { sidecar = "2.0.0-alpha.2", pipeline = "2.0.0-alpha.3" }
 include = [
     "../ultralytics_exporter/__init__.py",
     "../ultralytics_exporter/export/__init__.py",
+    "../ultralytics_exporter/export/checkpoint.py",
     "../ultralytics_exporter/export/compare.py",
     "../ultralytics_exporter/export/convert.py",
     "../ultralytics_exporter/export/graph.py",
@@ -74,6 +75,6 @@ explicit = true
 
 # CPU wheels: the upstream exporter converts to fp16 only in a CPU export.
 [tool.uv.sources]
-freemocap-plugin-kit = { path = "freemocap_plugin_kit-0.1.0.dev1-py3-none-any.whl" }
+freemocap-plugin-kit = { path = "freemocap_plugin_kit-0.1.0.dev3-py3-none-any.whl" }
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }

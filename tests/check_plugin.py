@@ -146,7 +146,7 @@ def case_file(install: Path, runs: Path, work: Path) -> None:
     assert sidecar["object"]["classes"] == ["mouse", "no"], outcome
     person, wholebody = pipeline["nodes"]
     assert person["params"] == {"key": "finder@ultralytics==1.0.0", "size": "160x160", "object_decode": {"keep_classes": ["no"]}}
-    assert wholebody == PIPELINE["nodes"][1] and pipeline["name"] == "YOLOX+RTMW with Finder"
+    assert wholebody == PIPELINE["nodes"][1] and pipeline["name"] == "Finder"
     assert outcome.kind == "imported", outcome
 
 

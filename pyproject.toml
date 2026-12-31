@@ -26,7 +26,7 @@ environments = [
 ]
 
 [tool.uv.sources]
-freemocap-plugin-kit = { path = "plugin/freemocap_plugin_kit-0.1.0.dev1-py3-none-any.whl" }
+freemocap-plugin-kit = { path = "plugin/freemocap_plugin_kit-0.1.0.dev3-py3-none-any.whl" }
 skellytracker = { git = "https://github.com/domisjustanumber/skellytracker", rev = "54c3891f7a9e5d68b45d9a1d595d5124aaedbe51" }
 
 [tool.pytest.ini_options]
