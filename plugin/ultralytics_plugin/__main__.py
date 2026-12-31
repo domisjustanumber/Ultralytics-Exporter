@@ -4,7 +4,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from freemocap_plugin import Host, PluginError, connect
+from freemocap_plugin_kit import Host, PluginError, connect
 from pydantic import BaseModel, DirectoryPath, Field, FilePath, SecretStr, field_validator, model_validator
 
 from ultralytics_exporter.export.convert import configure_upstream, convert, find_checkpoint, load

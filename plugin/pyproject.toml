@@ -7,7 +7,7 @@ description = "Brings an Ultralytics model that you trained into FreeMoCap"
 license = "AGPL-3.0-only"
 requires-python = "==3.13.18"
 dependencies = [
-    "freemocap-plugin",
+    "freemocap-plugin-kit",
     "ultralytics==8.4.234",
     "torch==2.15.0",
     "torchvision==0.29.2",
@@ -45,6 +45,6 @@ explicit = true
 
 # CPU wheels: the upstream exporter converts to fp16 only in a CPU export.
 [tool.uv.sources]
-freemocap-plugin = { path = "freemocap_plugin-0.1.0.dev0-py3-none-any.whl" }
+freemocap-plugin-kit = { path = "freemocap_plugin_kit-0.1.0.dev0-py3-none-any.whl" }
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }

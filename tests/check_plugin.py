@@ -6,7 +6,7 @@ have the environment of the plugin. First make the models, and install the plugi
     <unpack the zip in temp/plugin/install>
     uv sync --frozen --no-dev --project temp/plugin/install
 
-Then run this file with a Python that has `freemocap-plugin` and skellytracker, for example the one of FreeMoCap:
+Then run this file with a Python that has `freemocap-plugin-kit` and skellytracker, for example the one of FreeMoCap:
 
     <python> tests/check_plugin.py temp/plugin/install temp/check-convert/runs [case ...]
 
@@ -24,7 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import yaml
-from freemocap_plugin.test_host import ScriptedAnswers, try_plugin
+from freemocap_plugin_kit.test_host import ScriptedAnswers, try_plugin
 
 KEY, SIGNATURE = "ul_" + "0a" * 20, "signature-of-the-address"
 PIPELINE = {

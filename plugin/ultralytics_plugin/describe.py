@@ -6,11 +6,15 @@ from pathlib import Path
 
 import yaml
 
+from ultralytics_exporter.families import yolo26_pose
 from ultralytics_exporter.sidecar.build import WEIGHTS_LICENSE, build_sidecar, sidecar_bytes
 
 PLUGIN = "ultralytics"
 VERSION = "1.0.0"  # Of each imported model. A new import with the same name replaces the old one.
 SOURCE = {"name": PLUGIN, "version": VERSION}
+# The points of `yolo26_pose.LANDMARK_SCHEMA`, a schema of skellytracker, in its order.
+SIDED = ("eye", "ear", "shoulder", "elbow", "wrist", "hip", "knee", "ankle")
+COCO17 = ["nose", *(f"{side}_{part}" for part in SIDED for side in ("left", "right"))]
 WINDOWS_NAMES = re.compile(r"con|prn|aux|nul|com[0-9]|lpt[0-9]")
 
 
@@ -39,10 +43,17 @@ def need_names(names: list[str]) -> bool:
 
 
 def write_model(work: Path, name: str, files: dict[str, Path], size: str, points: list[str] | None) -> dict[str, list[Path]]:
-    """Write the sidecar beside its ONNX files, and the landmark schema of a pose model."""
+    """Write the sidecar beside its ONNX files, and the landmark schema of a pose model.
+
+    A model with the points of COCO17 gets the schema and the lines that FreeMoCap knows. Other points get a schema of
+    their own and no lines, because ultralytics keeps no lines in a model.
+    """
     model_id, written = model_id_for(name), {}
-    schema = f"{PLUGIN}_{model_id.replace('-', '_')}" if points else None
-    if schema:
+    schema = skeletons = None
+    if points == COCO17:
+        schema, skeletons = yolo26_pose.LANDMARK_SCHEMA, yolo26_pose.SKELETONS
+    elif points:
+        schema = f"{PLUGIN}_{model_id.replace('-', '_')}"
         content = {"name": schema, "source": f"The training data of the user for the model {name}", "groups": [{"name": "points", "points": points}]}
         written["landmark_schemas"] = [_write(work / "landmark_schemas" / f"{schema}.yaml", content)]
     sidecar = build_sidecar(
@@ -58,6 +69,7 @@ def write_model(work: Path, name: str, files: dict[str, Path], size: str, points
         source=PLUGIN,
         points=points,
         landmark_schema=schema,
+        skeletons=skeletons,
     )
     path = work / PLUGIN / model_id / f"{model_id}.yaml"
     path.write_bytes(sidecar_bytes(sidecar))

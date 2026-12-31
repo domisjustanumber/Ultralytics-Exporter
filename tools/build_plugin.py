@@ -20,6 +20,8 @@ SHARED = (
     "export/graph.py",
     "export/node_order.py",
     "families/__init__.py",
+    "families/yolo26_detect/__init__.py",
+    "families/yolo26_pose/__init__.py",
     "sidecar/__init__.py",
     "sidecar/build.py",
 )

@@ -5,7 +5,11 @@ import sys
 import zipfile
 from pathlib import Path
 
+import onnx
 import pytest
+import skellytracker
+import yaml
+from onnx import TensorProto, helper
 
 ROOT = Path(__file__).parents[1]
 sys.path[:0] = [str(ROOT / "plugin"), str(ROOT / "tools")]
@@ -34,6 +38,36 @@ def test_keypoint_names():
     assert names == ["left_ear", "a_b"] and describe.names_problem(names, 2) is None
     assert "Give 3 names" in describe.names_problem(names, 3)
     assert "same name" in describe.names_problem(["a", "a"], 2)
+
+
+def pose_file(work, points):
+    """An ONNX file with the input, the output and the facts of a converted pose model."""
+    path = work / "ultralytics/my-model/my-model-64x64_b3_fp32.onnx"
+    path.parent.mkdir(parents=True)
+    ends = [helper.make_tensor_value_info(name, TensorProto.FLOAT, shape)
+            for name, shape in (("images", [3, 3, 64, 64]), ("output0", [3, 300, 6 + 3 * len(points)]))]  # fmt: skip
+    model = helper.make_model(helper.make_graph([helper.make_node("Identity", ["images"], ["output0"])], "g", ends[:1], ends[1:]))
+    facts = {"names": "{0: 'person'}", "task": "pose", "kpt_shape": f"[{len(points)}, 3]", "kpt_names": str({0: points})}
+    helper.set_model_props(model, facts)
+    onnx.save(model, path)
+    return {"fp32": path}
+
+
+def test_only_the_layout_that_freemocap_knows_gets_lines(tmp_path):
+    schemas = Path(skellytracker.__file__).parent / "core/model_zoo/landmark_schemas"
+    known = yaml.safe_load((schemas / "COCO17.yaml").read_text(encoding="utf-8"))
+    assert [point for group in known["groups"] for point in group["points"]] == describe.COCO17
+
+    def keypoint(name, points):
+        written = describe.write_model(tmp_path / name, "My model", pose_file(tmp_path / name, points), "64x64", points)
+        return yaml.safe_load(written["models"][0].read_bytes())["keypoint"], written.get("landmark_schemas")
+
+    body, own = keypoint("body", describe.COCO17)
+    assert (body["landmark_schema"], len(body["skeletons"][0]["edges"]), own) == ("COCO17", 19, None)
+    swapped = [describe.COCO17[0], describe.COCO17[2], describe.COCO17[1], *describe.COCO17[3:]]
+    for name, points in (("order", swapped), ("mouse", ["snout", "tail"])):
+        other, own = keypoint(name, points)
+        assert (other["landmark_schema"], other["skeletons"], len(own)) == ("ultralytics_my_model", [], 1)
 
 
 def test_a_copy_of_a_pipeline_gets_the_model_of_the_user():
