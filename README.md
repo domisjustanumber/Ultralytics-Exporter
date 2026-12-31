@@ -28,8 +28,8 @@ A pose model gets its own pipeline. A detect model finds only boxes, so it needs
 
 | Need | Value |
 |---|---|
-| System | Windows, 64-bit (x86-64) |
-| Disk space | About 1 GB |
+| System | Windows or Linux, 64-bit (x86-64) |
+| Disk space | About 1.1 GB on Windows, 1.6 GB on Linux |
 | Graphics card | Not necessary |
 
 To make the zip of the plugin from this repository, run:

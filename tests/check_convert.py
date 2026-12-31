@@ -95,6 +95,10 @@ def check_hostile_files(work: Path, trained: Path) -> None:
 
     layer = [[-1, 1, "TorchVision", [512, "mobilenet_v3_small", "DEFAULT", True, 2]]]
     refused(prepared("layer.pt", yaml={"backbone": layer}), empty, "has the layer TorchVision")
+    code = f"nn.SiLU() if open({str(marker)!r}, 'w') else 0"
+    refused(prepared("activation.pt", yaml={"activation": code}), empty, "has the activation")
+    model = load(prepared("relu.pt", yaml={"activation": "nn.ReLU()"}))
+    assert isinstance(model.model.model[0].act, torch.nn.ReLU)
     refused(prepared("size.pt", yaml={"nc": attack}), empty, "cannot read")
     for name, content in {
         "code.pt": {"model": attack},
@@ -103,6 +107,12 @@ def check_hostile_files(work: Path, trained: Path) -> None:
     }.items():
         torch.save(content, work / name)
         refused(work / name, empty, "cannot read")
+    weight = torch.nn.Parameter(torch.zeros(3))
+    for name, value in (("bias", weight), ("weight", None), ("weight", weight)):  # An extra, a missing and a wrong weight.
+        content = torch.load(trained, weights_only=False)
+        content["ema"], content["model"].model[0].conv._parameters[name] = None, value
+        torch.save(content, work / "weights.pt")
+        refused(work / "weights.pt", empty, "cannot read")
     torch.jit.script(torch.nn.Linear(2, 2)).save(work / "script.pt")
     refused(work / "script.pt", empty, "cannot read")
     try:

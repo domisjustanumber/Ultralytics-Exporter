@@ -13,6 +13,8 @@ LAYERS = frozenset(HEADS) | {
     *("Concat", "Conv", "ELAN1", "GhostConv", "PSA", "RepNCSPELAN4", "SCDown", "SPP", "SPPELAN", "SPPF"),
     *("nn.ConvTranspose2d", "nn.Identity", "nn.MaxPool2d", "nn.Upsample", "nn.ZeroPad2d"),
 }
+# Older releases of ultralytics run this text as code.
+ACTIVATIONS = {f"{module}.{name}()" for module in ("nn", "torch.nn") for name in ("SiLU", "ReLU", "LeakyReLU", "GELU", "Hardswish", "Mish")}
 
 
 class _Inert:
@@ -73,6 +75,8 @@ def read_checkpoint(path: Path, keep: tuple[str, ...] = ()) -> dict:
         raise UnsupportedError(f"a model with the head {layers[-1]} is not supported: only detect and pose")
     if unknown := sorted(set(layers) - LAYERS):
         raise UnsupportedError(f"it has the layer {unknown[0]}, which is not a layer of the YOLO models of ultralytics")
+    if (activation := plan.get("activation")) and activation not in ACTIVATIONS:
+        raise UnsupportedError(f"it has the activation {activation}, which is not one of {', '.join(sorted(ACTIVATIONS))}")
 
     from ultralytics.nn.tasks import DetectionModel, PoseModel
 

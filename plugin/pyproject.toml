@@ -28,7 +28,7 @@ type = "converter"
 summary = "Converts a YOLO26 or YOLOv10 detect or pose model that you trained, from this computer or from your Ultralytics account."
 interface = "2.1.0-alpha.1"
 module = "ultralytics_plugin"
-systems = ["windows-x86_64"]
+systems = ["windows-x86_64", "linux-x86_64"]
 writes = { sidecar = "2.0.0-alpha.2", pipeline = "2.0.0-alpha.3" }
 
 [tool.freemocap.pack]
@@ -61,7 +61,7 @@ exclude-dependencies = [
 package = false
 # Each package of PyPI is at least 14 days old on 2026-12-25, as in export-env/.
 exclude-newer = "2026-12-11T18:00:00Z"
-# The lock covers three systems. `systems` above names only a system on which the plugin passed its check.
+# The lock covers three systems. `systems` above names only a system on which an import from the zip passed.
 environments = [
     "sys_platform == 'win32' and platform_machine == 'AMD64'",
     "sys_platform == 'linux' and platform_machine == 'x86_64'",
