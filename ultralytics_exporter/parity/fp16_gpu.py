@@ -2,12 +2,16 @@
 
     uv run python -m ultralytics_exporter.parity.fp16_gpu --family yolo26_detect --root exports --work temp/parity
 
+With `--precision fp32` it compares each fp32 file on a GPU EP with the same file on the CPU EP (ADR-JVH3 of skellyspecs).
+The limits are the same. A file that fails is not published.
+
 The rule is "Opset and GPU placement" of `validation-and-publishing.md` of skellyspecs (its ADR-V59Y and ADR-A1C0). The inputs are the
 images of `host.py prepare`. The rows of the graph are the decode of the two sidecars before the unprojection: the
 selection is `none`, so the decode keeps each row above MIN_SCORE, in model-input pixels. The clamp and the class map come
 later. All inputs of one file on one EP count together. The reference of the lost inputs is the fp32 file on the CPU EP.
 
-The run also prints the count of the nodes of each file on each EP. A node on the CPU EP is a fault of the file.
+The run also prints the count of the nodes of each file on each EP. A node on the CPU EP is a fault of the file, but on
+`directml` the count is only a record.
 
 The exit code is 1 when a file fails on an EP. `fp16_overflow.py` finds a fault that changes few values.
 """
@@ -24,6 +28,7 @@ from ultralytics_exporter.families import MIN_SCORE, PRECISIONS, SIZES, load_fam
 from ultralytics_exporter.parity.batches import run_rows, upstream_tensors
 from ultralytics_exporter.parity.pairs import given, pair
 
+EPS = {"fp16": ("cuda", "trt-rtx"), "fp32": ("cuda", "trt-rtx", "directml")}  # The EPs that decide.
 SCORE_MEAN, SHARE = 0.05, 0.1
 MIN_IOU, MOVE, DIAGONAL = 0.9, 1.0, 0.01  # a box; px, for a box and a keypoint; a part of the diagonal of the fp32 box
 
@@ -32,16 +37,17 @@ def run(path: Path, key: str, tensors: np.ndarray) -> tuple[np.ndarray, int]:
     """The rows of one file on one EP, and the count of its nodes on the CPU EP."""
     session, report = build_session(path, execution_provider=key)
     print(
-        f"{path.name} {key} {report.pack_version}: nodes {dict(report.nodes_by_ep)}, CPU {report.cpu_nodes} {list(report.cpu_op_types)}, "
+        f"{path.name} {key} {report.pack_version} on {report.device_name}: nodes {dict(report.nodes_by_ep)}, CPU {report.cpu_nodes} {list(report.cpu_op_types)}, "
         f"build {report.build_ns / 1e9:.1f} s",
         flush=True,
     )
     return run_rows(session, tensors), report.cpu_nodes
 
 
-def judge(family, root: Path, work: Path, size: str, eps: list[str], tensors: np.ndarray) -> bool:
-    """Compare the two files of one size on each EP, and save the rows. It is true when the fp16 file passes on each EP."""
-    paths = {precision: published_onnx(family, root, size, precision) for precision in PRECISIONS}
+def judge(family, root: Path, work: Path, size: str, eps: list[str], tensors: np.ndarray, checked: str = "fp16") -> bool:
+    """Compare the file `checked` of one size on each EP, and save the rows. It is true when the file passes on each EP."""
+    needed = PRECISIONS if checked == "fp16" else ("fp32",)
+    paths = {precision: published_onnx(family, root, size, precision) for precision in needed}
     rows = {"fp32_cpu": run(paths["fp32"], "cpu", tensors)[0]}
     passes = True
     for key in eps:
@@ -54,12 +60,12 @@ def judge(family, root: Path, work: Path, size: str, eps: list[str], tensors: np
             print(f"{size} {key}: FAILED {type(error).__name__}: {error}", flush=True)
             passes = False
             continue
-        found = compare(rows[f"fp32_{key}"], rows[f"fp16_{key}"])
-        found["lost inputs"] = lost_inputs(rows["fp32_cpu"], rows[f"fp16_{key}"])
-        found["passes"] &= not (found["lost inputs"] or cpu_nodes)
+        found = compare(rows[f"fp32_{key}" if checked == "fp16" else "fp32_cpu"], rows[f"{checked}_{key}"])
+        found["lost inputs"] = lost_inputs(rows["fp32_cpu"], rows[f"{checked}_{key}"])
+        found["passes"] &= not (found["lost inputs"] or (cpu_nodes and key != "directml"))
         passes &= found["passes"]
-        print(f"{size} {key}: {found}", flush=True)
-    np.savez(work / f"fp16-gpu-{family.MODEL_ID}-{size}.npz", **rows)
+        print(f"{size} {checked} {key}: {found}", flush=True)
+    np.savez(work / f"{checked}-gpu-{family.MODEL_ID}-{size}.npz", **rows)
     return passes
 
 
@@ -70,7 +76,7 @@ def lost_inputs(reference: np.ndarray, other: np.ndarray) -> int:
 
 
 def compare(reference: np.ndarray, other: np.ndarray) -> dict:
-    """Compare the rows of the fp32 file with the rows of the fp16 file, both `(inputs, rows, values)`."""
+    """Compare the rows of the reference with the rows of the checked file, both `(inputs, rows, values)`."""
     scores, point_scores, boxes, points, alone = [], [], [], [], 0
     for a, b in zip(reference.astype(np.float64), other.astype(np.float64), strict=True):
         a, b = a[a[:, 4] > MIN_SCORE], b[b[:, 4] > MIN_SCORE]
@@ -104,12 +110,13 @@ def main() -> None:
     parser.add_argument("--family", required=True, type=load_family)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--work", required=True, type=Path)
-    parser.add_argument("--eps", nargs="+", default=["cuda", "trt-rtx"])
+    parser.add_argument("--precision", default="fp16", choices=PRECISIONS)
+    parser.add_argument("--eps", nargs="+", help="by default each EP that decides for the precision")
     args = parser.parse_args()
     # The input tensor is the same for each size and for both families: letterbox to 640 x 640.
     tensors = np.stack(list(upstream_tensors(args.work, "n").values()))
     print(f"{args.family.MODEL_ID}: {len(tensors)} inputs", flush=True)
-    results = [judge(args.family, args.root, args.work, size, args.eps, tensors) for size in SIZES]
+    results = [judge(args.family, args.root, args.work, size, args.eps or EPS[args.precision], tensors, args.precision) for size in SIZES]
     sys.exit(0 if all(results) else 1)
 
 

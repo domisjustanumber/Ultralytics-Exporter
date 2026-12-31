@@ -75,3 +75,15 @@ def test_a_file_that_does_not_start_or_has_a_node_on_the_cpu_fails_and_each_ep_i
     assert "n broken: FAILED RuntimeError" in capsys.readouterr().out
     with np.load(tmp_path / "fp16-gpu-yolo26-n.npz") as file:
         assert set(file.files) == {"fp32_cpu", "fp32_broken", "fp32_good", "fp16_good"}
+
+
+def test_an_fp32_file_is_compared_with_itself_on_the_cpu(tmp_path, monkeypatch):
+    """With the fp32 file of the same EP as the reference, a fault of that EP would not show."""
+
+    def run(path, key, tensors):
+        assert "fp32" in path.name
+        return (moved(ROWS, 2, 90) if key == "wrong" else ROWS), int(key in ("directml", "cuda"))
+
+    monkeypatch.setattr(fp16_gpu, "run", run)
+    results = {key: fp16_gpu.judge(yolo26_detect, tmp_path, tmp_path, "n", [key], ROWS, "fp32") for key in ("directml", "cuda", "wrong")}
+    assert results == {"directml": True, "cuda": False, "wrong": False}  # A node on the CPU EP is only a record on directml.
