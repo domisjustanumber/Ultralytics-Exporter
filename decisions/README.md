@@ -31,6 +31,7 @@ These entries are `accepted`.
 | [8XSC](entries/8XSC-one-convert-step-for-published-and-user-models.md) | One convert step makes the ONNX files of a published model and of a model that a user trained; only safe loads; the names come from the file | accepted |
 | [VV3C](entries/VV3C-freemocap-plugin-for-models-of-users.md) | A FreeMoCap plugin imports the models of users from a file, a folder or an Ultralytics account; it does not keep the key; `plugin/` also pins ONNX Runtime | accepted |
 | [W4A2](entries/W4A2-lines-for-the-layout-that-freemocap-knows.md) | A pose model of a user with exactly the points of `COCO17` gets that schema and its lines; other layouts get none; the helper is `freemocap-plugin-kit` | accepted |
+| [Q0T3](entries/Q0T3-license-of-the-repository.md) | The license of the repository is `AGPL-3.0-only`; copied files keep their own license | accepted |
 
 ### Proposed
 

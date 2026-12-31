@@ -2,6 +2,7 @@
 name = "ultralytics-exporter"
 version = "0.2.0"
 description = "Exports YOLO26 detect and pose models of ultralytics to ONNX files and sidecars for skellytracker"
+license = "AGPL-3.0-only"
 requires-python = "==3.13.18"
 # Each package that skellytracker also uses has its version in the uv.lock of the pinned commit.
 # skellytracker brings ONNX Runtime. Do not add an onnxruntime package.
