@@ -313,6 +313,7 @@ this bundle has no `vector-runs.yaml`.
 | Nodes on the CPU EP for each fp16 file | 0 for each size at batch 3, on `cuda` and on `trt-rtx`. `coreml`: `to run`, because the exporter has no Mac. On `directml`, no file starts: see below |
 | Overflow test of each fp16 file: the largest absolute value of a twin in the fp32 run and its tensor (the limit is 32752), and each float16 tensor with no twin | n: 831.1 in `/model.23/Mul_2_output_0`; s: 698.4 in `/model.23/Mul_2_output_0`; m: 742.8 in `/model.23/Mul_2_output_0`; l: 901.8 in `/model.23/Mul_2_output_0`; x: 737.9 in `/model.23/Mul_2_output_0`. Each of the 5 files passes. No float16 tensor is without a twin. [`ultralytics_exporter/parity/fp16_overflow.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/7d242ab80a7b025a32f381fad48d3c6b6d111146/ultralytics_exporter/parity/fp16_overflow.py) on the images of the parity run, at commit 137e336f810993c13daeafda865fb26017e6a430 with skellytracker 54c3891f7a9e5d68b45d9a1d595d5124aaedbe51. The test does not see a value inside a node. |
 | How you got the counts | [`ultralytics_exporter/parity/placement.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/7d242ab80a7b025a32f381fad48d3c6b6d111146/ultralytics_exporter/parity/placement.py) on an RTX 3070, driver 610.88, ONNX Runtime 1.30.0, `cuda` 0.2.0, `trt-rtx` 0.5.0. The run was at commit 137e336f810993c13daeafda865fb26017e6a430 with skellytracker 54c3891f7a9e5d68b45d9a1d595d5124aaedbe51 |
+| fp32 on a GPU EP against fp32 on the CPU EP, for each fp32 file on each of `trt-rtx`, `cuda` and `directml` with an NVIDIA GPU: the values of the row above with the same limits, the size of the batch, the model of the GPU, and the result, or `to run` with the reason | Each of the 5 files passes on each of the 3 EPs, at batch 3, on an RTX 3070. The values are in the last table of this section |
 
 **fp16 against fp32 on a deciding EP.** Each fp16 file passes on `cuda` and on `trt-rtx`. The rule is "Opset and GPU placement" of
 `validation-and-publishing.md` (ADR-V59Y, ADR-A1C0): each mean of `|fp16 - fp32|` is 0.05 or smaller, and at most 10 % of the detections
@@ -339,6 +340,28 @@ on the RTX 3070 of the table above. The inputs are the input tensors of the pari
 converter (ADR-GPY0 of the exporter). The published fp32 files start, with one node on the CPU EP: a `Mod` of int64 values.
 skellytracker uses fp32 by default on this EP (its ADR-FZ7Y). The record is valid only for the GPU of the run: an RTX 3070, driver
 610.88, ONNX Runtime 1.30.0, DirectML 1.15.4. The run was with skellytracker 6b0d709c91228293570096d5dd057f36780fe4b0.
+
+**fp32 on a GPU EP against fp32 on the CPU EP.** Each fp32 file passes on `trt-rtx`, `cuda` and `directml` (ADR-JVH3). The limits and the
+inputs are those of the first table. [`ultralytics_exporter/parity/fp16_gpu.py`](https://github.com/domisjustanumber/Ultralytics-Exporter/blob/18d2a581d6154c436771cd78e2a190d58cbea4c5/ultralytics_exporter/parity/fp16_gpu.py) with `--precision fp32`, run at commit 18d2a581d6154c436771cd78e2a190d58cbea4c5 with
+skellytracker 54c3891f7a9e5d68b45d9a1d595d5124aaedbe51, on an RTX 3070, driver 610.88, ONNX Runtime 1.30.0, `cuda` 0.2.0, `trt-rtx` 0.5.0. The node on the CPU EP is the `Mod` of int64 values.
+
+| Size | EP | Inputs | Pairs | Mean of the row score | One-side detections | Detections that fail | Nodes on the CPU EP | Lost inputs | Result |
+|---|---|---|---|---|---|---|---|---|---|
+| n | `trt-rtx` | 19 | 95 | 0.00234 | 1 | 1 of 96 (1.04%) | 0 | 0 | pass |
+| n | `cuda` | 19 | 96 | 0.00074 | 0 | 0 of 96 (0.00%) | 0 | 0 | pass |
+| n | `directml` | 19 | 96 | 0.00000 | 0 | 0 of 96 (0.00%) | 1 | 0 | pass |
+| s | `trt-rtx` | 19 | 146 | 0.00114 | 0 | 0 of 146 (0.00%) | 0 | 0 | pass |
+| s | `cuda` | 19 | 146 | 0.00042 | 0 | 0 of 146 (0.00%) | 0 | 0 | pass |
+| s | `directml` | 19 | 146 | 0.00000 | 0 | 0 of 146 (0.00%) | 1 | 0 | pass |
+| m | `trt-rtx` | 19 | 153 | 0.00105 | 1 | 1 of 154 (0.65%) | 0 | 0 | pass |
+| m | `cuda` | 19 | 154 | 0.00061 | 0 | 0 of 154 (0.00%) | 0 | 0 | pass |
+| m | `directml` | 19 | 154 | 0.00000 | 0 | 0 of 154 (0.00%) | 1 | 0 | pass |
+| l | `trt-rtx` | 19 | 161 | 0.00147 | 2 | 2 of 163 (1.23%) | 0 | 0 | pass |
+| l | `cuda` | 19 | 163 | 0.00083 | 0 | 0 of 163 (0.00%) | 0 | 0 | pass |
+| l | `directml` | 19 | 163 | 0.00000 | 0 | 0 of 163 (0.00%) | 1 | 0 | pass |
+| x | `trt-rtx` | 19 | 167 | 0.00128 | 0 | 0 of 167 (0.00%) | 0 | 0 | pass |
+| x | `cuda` | 19 | 167 | 0.00033 | 0 | 0 of 167 (0.00%) | 0 | 0 | pass |
+| x | `directml` | 19 | 167 | 0.00000 | 0 | 0 of 167 (0.00%) | 1 | 0 | pass |
 
 ## Proposals and reference files
 
