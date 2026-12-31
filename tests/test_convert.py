@@ -111,6 +111,7 @@ def test_a_model_is_refused_before_the_conversion():
         (user_model({0: "mouse"}), "one name for each class"),
         (user_model({0: "mouse", 1: " "}), "empty name"),
         (user_model({0: "mouse", 1: "mouse"}), "two classes have the name mouse"),
+        (user_model({0: "mouse", 1: "mouse "}), "two classes have the name mouse"),
         (user_model(good, yaml={"channels": 1}), "1 color channels"),
         (user_model(good, imgsz="//server/x"), "image size"),
     ):
@@ -123,13 +124,75 @@ def test_keypoint_names_of_another_form_become_numbers(names):
     assert keypoint_names(2, names) == ["0", "1"]
 
 
-def test_a_picture_with_no_result_is_not_an_agreement(tmp_path, monkeypatch):
-    empty = SimpleNamespace(numpy=lambda: np.empty((0, 4))), SimpleNamespace(numpy=lambda: np.empty(0))
-    result = SimpleNamespace(boxes=SimpleNamespace(xyxy=empty[0], conf=empty[1], cls=empty[1]), keypoints=None)
-    model = SimpleNamespace(task="detect", predict=lambda *_, **__: [result])
-    monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=lambda *_, **__: model))
+class Part(np.ndarray):
+    """A stand-in for a tensor of ultralytics."""
+
+    def numpy(self):
+        return np.asarray(self)
+
+
+class Result(SimpleNamespace):
+    def __getitem__(self, _rows):
+        return self
+
+    def plot(self):
+        return np.zeros((8, 8, 3), np.uint8)
+
+
+class Boxes(SimpleNamespace):
+    def __getitem__(self, rows):
+        return self.data[np.asarray(rows)]
+
+
+def result(*rows, points=None):
+    """One result of ultralytics. A row is a box, a score and a class, and `points` has x, y and a score for each point."""
+    data = np.array(rows, float).reshape(-1, 6).view(Part)
+    keypoints = None if points is None else np.array(points, float).view(Part)
+    return Result(
+        boxes=Boxes(data=data, xyxy=data[:, :4], conf=data[:, 4], cls=data[:, 5]),
+        keypoints=None if keypoints is None else SimpleNamespace(data=keypoints, xy=keypoints[..., :2]),
+    )
+
+
+@pytest.fixture
+def compared_with(tmp_path, monkeypatch):
+    """Compare one result of the original with the result that the ONNX file gives for each picture of a batch of 3."""
+
+    def run(theirs, ours):
+        model = SimpleNamespace(task="detect", names={0: "mouse"}, predict=lambda *_, **__: [theirs])
+        file = SimpleNamespace(predict=lambda pictures, **_: ours(pictures))
+        monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=lambda *_, **__: file))
+        picture = np.zeros((8, 8, 3), np.uint8)
+        picture[:, :4] = 255
+        return compare(model, tmp_path / "x.onnx", picture, 8, 3)[0]
+
+    return run
+
+
+ROW = [1, 1, 3, 3, 0.9, 0]
+
+
+def test_a_picture_with_no_result_is_not_an_agreement(compared_with):
     with pytest.raises(NoResultError):
-        compare(model, tmp_path / "x.onnx", np.zeros((8, 8, 3), np.uint8), 8, 3)
+        compared_with(result(), lambda pictures: [result()] * 3)
+
+
+def test_a_result_that_is_not_a_number_is_not_an_agreement(compared_with):
+    nan, points = float("nan"), [[[2, 2, 0.9]]]
+    assert compared_with(result(ROW, points=points), lambda _: [result(ROW, points=points)] * 3) == {"pixels": 0, "score": 0}
+    for damaged in (result([nan, *ROW[1:]]), result(ROW, [nan] * 4 + [0.5, 0]), result([*ROW[:4], nan, 0])):
+        assert compared_with(result(ROW), lambda _, damaged=damaged: [damaged] * 3)["pixels"] == np.inf
+    for point in ([nan, 2, 0.9], [2, 2, nan]):
+        assert compared_with(result(ROW, points=points), lambda _, point=point: [result(ROW, points=[[point]])] * 3)["pixels"] == np.inf
+
+
+def test_a_file_that_mixes_the_pictures_of_a_batch_is_not_an_agreement(compared_with):
+    def find(picture):  # The box is where the white half is.
+        left = 1 if picture[0, 0, 0] else 5
+        return result([left, 1, left + 2, 3, 0.9, 0])
+
+    assert compared_with(result(ROW), lambda pictures: [find(p) for p in pictures])["pixels"] == 0
+    assert compared_with(result(ROW), lambda pictures: [find(pictures[0])] * 3)["pixels"] == 4
 
 
 def test_only_detections_that_a_pipeline_can_use_are_compared():

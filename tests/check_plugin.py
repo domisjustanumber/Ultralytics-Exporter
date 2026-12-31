@@ -98,10 +98,14 @@ class Platform(BaseHTTPRequestHandler):
         pass
 
 
+def python_of(folder: Path) -> Path:
+    return folder / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
 def launch(folder: Path, answers: list[dict], work: Path, **more):
     script = ScriptedAnswers({"answers": answers, **more})
     with (work / "log.txt").open("w+b") as log:
-        outcome = try_plugin(folder, script, python=str(folder / ".venv/Scripts/python.exe"), work_folder=work / "work",
+        outcome = try_plugin(folder, script, python=str(python_of(folder)), work_folder=work / "work",
                              data_folder=work / "data", log=log)  # fmt: skip
         log.seek(0)
         text = log.read().decode("utf-8", "replace")
@@ -137,7 +141,7 @@ def case_folder(install: Path, runs: Path, work: Path) -> None:
 def case_file(install: Path, runs: Path, work: Path) -> None:
     """A box model, a taken name, a copy of an installed pipeline, and a picture of the user with a path that is not ASCII."""
     picture = work / "Bild é 鼠.jpg"
-    shutil.copy(next(install.glob(".venv/Lib/site-packages/ultralytics/assets/zidane.jpg")), picture)
+    shutil.copy(next(install.glob(".venv/**/ultralytics/assets/zidane.jpg")), picture)
     answers = [{"choice": "file"}, {"file": str(runs / "yolo26n/weights/best.pt")},
                {"choice": INSTALLED["pipelines"][0]["key"]}, {"choice": 1}, {"name": "Taken"}, {"name": "Finder", "picture": str(picture)}]  # fmt: skip
     # skellytracker checks a pipeline only when it has each model, so this case checks the content here.
@@ -183,8 +187,7 @@ def case_names(install: Path, runs: Path, work: Path) -> None:
             "m = YOLO(sys.argv[1]); m.ckpt['model'].kpt_names = {i: list('012') for i in range(2)}; m.ckpt['ema'] = None\n"
             "torch.save(m.ckpt, sys.argv[2])")  # fmt: skip
     unnamed = work / "unnamed.pt"
-    python = install / ".venv/Scripts/python.exe"
-    subprocess.run([python, "-c", code, runs / "yolo26n-pose/weights/best.pt", unnamed], check=True,
+    subprocess.run([python_of(install), "-c", code, runs / "yolo26n-pose/weights/best.pt", unnamed], check=True,
                    env={**os.environ, "YOLO_CONFIG_DIR": str(work)})  # fmt: skip
     answers = [{"choice": "file"}, {"file": str(unnamed)}, {"points": ["left ear", "left_ear", "tail"]},
                {"points": ["nose", "left ear", "tail"]}, {}]  # fmt: skip
@@ -204,7 +207,7 @@ def main(install: Path, runs: Path, chosen: list[str]) -> None:
     cases = {name.removeprefix("case_"): case for name, case in globals().items() if name.startswith("case_")}
     for name in chosen or cases:
         print(f"{name}: {cases[name].__doc__ or 'a model that needs NMS'}")
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
+        with tempfile.TemporaryDirectory(prefix="é 鼠 ", ignore_cleanup_errors=True) as work:
             cases[name](install, runs, Path(work))
     print("all checks passed")
 

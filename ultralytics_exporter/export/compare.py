@@ -46,17 +46,23 @@ def compare(model, file: Path, picture: np.ndarray, image_size: int, batch: int)
     # A low limit: a picture with no known object also gives weak detections to compare.
     settings = {"imgsz": image_size, "rect": False, "nms": False, "max_det": MAX_DETECTIONS, "device": "cpu", "verbose": False}
     theirs = model.predict(picture, conf=1e-9, **settings)[0]
-    ours = YOLO(file, task=model.task).predict([picture] * batch, conf=1e-9, **settings)[0]
+    # The other places hold the mirrored picture, so a file that mixes the pictures of a batch does not agree.
+    others = [np.ascontiguousarray(picture[:, ::-1])] * (batch - 1)
+    ours = YOLO(file, task=model.task).predict([*others, picture], conf=1e-9, **settings)[-1]
     positions, scores, classes = _rows(theirs)
     found, found_scores, found_classes = _rows(ours)
     scale = image_size / max(picture.shape[:2])
     worst = {"pixels": 0.0, "score": 0.0}
     if not len(scores):
         raise NoResultError
+    damaged = {"pixels": np.inf, "score": np.inf}, 0, picture
+    values = [part.data.numpy() for result in (theirs, ours) for part in (result.boxes, result.keypoints) if part is not None]
+    if not all(np.isfinite(part).all() for part in values):  # NaN is not above a limit, and `max` drops it.
+        return damaged
     for i in compared(scores):
         same = found_classes == classes[i]
         if not same.any():
-            return {"pixels": np.inf, "score": np.inf}, 0, picture
+            return damaged
         distance = np.abs(found[same] - positions[i]).max(axis=1) * scale
         nearest = distance.argmin()
         worst["pixels"] = max(worst["pixels"], float(distance[nearest]))

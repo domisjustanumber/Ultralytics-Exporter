@@ -78,7 +78,8 @@ def read_model(model) -> tuple[list[str], list[str] | None, int]:
     classes = [str(names[i]) for i in range(len(names))]
     if not all(name.strip() for name in classes):
         raise ValueError("a class has an empty name. Give each class a name in the data file of the training, and train again")
-    if twice := sorted({name for name in classes if classes.count(name) > 1}):
+    seen = [name.strip() for name in classes]  # A user does not see the difference between "cat" and "cat ".
+    if twice := sorted({name for name in seen if seen.count(name) > 1}):
         raise ValueError(f"two classes have the name {twice[0]}. Give each class another name in the data file of the training, and train again")
     channels = model.model.yaml.get("channels", 3)
     if channels != 3:
