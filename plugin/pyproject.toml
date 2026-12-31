@@ -1,4 +1,4 @@
-# The converter plugin of FreeMoCap. `tools/build_plugin.py` makes its zip.
+# The converter plugin of FreeMoCap. `python -m freemocap_plugin_kit.pack` makes its zip.
 # The packages are the ones of export-env/, with the packages of the screens and of the account.
 [project]
 name = "freemocap-ultralytics-plugin"
@@ -31,12 +31,41 @@ module = "ultralytics_plugin"
 systems = ["windows-x86_64"]
 writes = { sidecar = "2.0.0-alpha.2", pipeline = "2.0.0-alpha.3" }
 
+[tool.freemocap.pack]
+# The modules of the exporter that the plugin imports. `tests/test_plugin.py` checks that the list is complete.
+include = [
+    "../ultralytics_exporter/__init__.py",
+    "../ultralytics_exporter/export/__init__.py",
+    "../ultralytics_exporter/export/compare.py",
+    "../ultralytics_exporter/export/convert.py",
+    "../ultralytics_exporter/export/graph.py",
+    "../ultralytics_exporter/export/node_order.py",
+    "../ultralytics_exporter/families/**/*.py",
+    "../ultralytics_exporter/sidecar/__init__.py",
+    "../ultralytics_exporter/sidecar/build.py",
+]
+
 [tool.uv]
+# The CPU wheel of torch for Linux also names the packages of the CUDA wheel. It does not use them.
+exclude-dependencies = [
+    "cuda-bindings",
+    "cuda-toolkit",
+    "nvidia-cudnn-cu13",
+    "nvidia-cusparselt-cu13",
+    "nvidia-nccl-cu13",
+    "nvidia-nvshmem-cu13",
+    "triton",
+]
 # FreeMoCap starts the module from its folder, and a user can move that folder.
 package = false
 # Each package of PyPI is at least 14 days old on 2026-12-25, as in export-env/.
 exclude-newer = "2026-12-11T18:00:00Z"
-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+# The lock covers three systems. `systems` above names only a system on which the plugin passed its check.
+environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
@@ -45,6 +74,6 @@ explicit = true
 
 # CPU wheels: the upstream exporter converts to fp16 only in a CPU export.
 [tool.uv.sources]
-freemocap-plugin-kit = { path = "freemocap_plugin_kit-0.1.0.dev0-py3-none-any.whl" }
+freemocap-plugin-kit = { path = "freemocap_plugin_kit-0.1.0.dev1-py3-none-any.whl" }
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }

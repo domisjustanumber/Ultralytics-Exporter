@@ -2,14 +2,14 @@
 
 from pathlib import Path
 
-import onnx
-
 
 def sort_nodes(path: Path) -> None:
     """Put each node of the graph after the nodes that make its inputs. Change nothing else in the file.
 
     The fp16 converter of ONNX Runtime adds its Cast nodes at the end of the list. ONNX does not allow this order.
     """
+    import onnx
+
     model = onnx.load(path)
     graph = model.graph
     if any(a.type in (onnx.AttributeProto.GRAPH, onnx.AttributeProto.GRAPHS) for n in graph.node for a in n.attribute):

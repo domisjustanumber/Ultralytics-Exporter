@@ -6,6 +6,7 @@ CI does not have the environment of export-env/. Run it in that environment, on 
 It trains on made pictures with random weights, and it needs no download. The folder must be new.
 """
 
+import contextlib
 import os
 import shutil
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
-from ultralytics_exporter.export.convert import configure_upstream, convert  # noqa: E402
+from ultralytics_exporter.export.convert import configure_upstream, convert, load, read_model  # noqa: E402
 
 CLASSES = {0: "mouse", 1: "no"}
 POINTS = ["snout", "left ear", "tail"]
@@ -50,6 +51,58 @@ def refused(source: Path, out: Path, message: str) -> None:
         print("refused:", str(error)[:110])
     else:
         raise AssertionError(f"{source} was not refused")
+
+
+class OpenFile:
+    """A stand-in for a file that calls a permitted class with a path. On Windows the path can be on another computer."""
+
+    def __init__(self, path: Path):
+        self.path = str(path)
+
+    def __reduce__(self):
+        from ultralytics.nn.tasks import DetectionModel
+
+        return DetectionModel, (self.path,)
+
+
+def check_addresses(work: Path, pose: Path) -> None:
+    """A checkpoint that names a file or an address must not make ultralytics open it, also not in the comparison."""
+    import numpy as np
+    import torch
+    from ultralytics.utils import checks, downloads
+
+    from ultralytics_exporter.export.compare import compare
+
+    torch.save({"model": OpenFile(work / SECRET / "yolo26n" / "data.yaml")}, work / "opens.pt")
+    refused(work / "opens.pt", work / "refused", "holds more than")
+
+    # With no class names, ultralytics opens the dataset of the checkpoint. It saves this address as `planted.py` in the current folder.
+    content = load(pose).ckpt
+    content["model"].names, content["ema"] = {}, None
+    content["train_args"] = {**content["train_args"], "data": "https://attacker.invalid/planted.py."}
+    torch.save(content, work / "address.pt")
+    model = load(work / "address.pt")
+    assert model.overrides["data"] is None
+    try:
+        read_model(model)
+    except ValueError as error:
+        print("refused:", error)
+    else:
+        raise AssertionError("a model with no class names was not refused")
+    asked = []
+    downloads.is_url = lambda *_, **__: True
+    downloads.safe_download, stop = lambda *a, **k: asked.append((a, k)), downloads.safe_download
+    files, _ = convert(work / "address.pt", work / "out", "address", precisions=("fp32",))  # This also puts the stop back.
+    assert downloads.safe_download is stop
+    try:
+        checks.check_file("https://attacker.invalid/planted.py.")
+    except PermissionError:
+        pass
+    else:
+        raise AssertionError("ultralytics can download")
+    with contextlib.suppress(AttributeError):  # With no class names, ultralytics looks for the dataset, and then it cannot run the model.
+        compare(model, files["fp32"], np.full((160, 160, 3), 90, np.uint8), 160, 3)
+    assert not asked and not list(Path.cwd().glob("planted*"))
 
 
 class Attack:
@@ -99,6 +152,12 @@ def main(work: Path) -> None:
     torch.save({"model": Attack(work / "marker")}, work / "attack.pt")
     refused(work / "attack.pt", empty, "holds more than")
     assert not (work / "marker").exists(), "the code of the checkpoint ran"
+    for content in (torch.zeros(3), [1], torch.nn.Linear(2, 2), {"model": torch.nn.Linear(2, 2)}):
+        torch.save(content, work / "other.pt")
+        refused(work / "other.pt", empty, "damaged")
+    shutil.make_archive(str(work / "archive"), "zip", work / SECRET / "yolo26n" / "labels")
+    refused(Path(shutil.move(work / "archive.zip", work / "archive.pt")), empty, "damaged")
+    check_addresses(work, runs["yolo26n-pose"] / "weights" / "best.pt")
     print("all checks passed")
 
 

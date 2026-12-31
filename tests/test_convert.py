@@ -10,8 +10,8 @@ from onnx import TensorProto, helper
 from skellytracker.core.model_spec.loader import load_sidecar
 
 from ultralytics_exporter.export import convert as step
-from ultralytics_exporter.export.compare import compared
-from ultralytics_exporter.export.graph import read_graph
+from ultralytics_exporter.export.compare import NoResultError, compare, compared
+from ultralytics_exporter.export.graph import keypoint_names, read_graph
 from ultralytics_exporter.sidecar.build import WEIGHTS_LICENSE, build_sidecar, sidecar_bytes
 
 POINTS = ["snout", "tail"]
@@ -93,11 +93,48 @@ def test_no_checkpoint_loads_when_the_hash_or_the_safe_load_is_wrong(tmp_path, m
     tasks = SimpleNamespace(SAFE_LOAD=False, _SafeLoad=SimpleNamespace(SUPPORTED=True))
     monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=forbidden))
     monkeypatch.setitem(sys.modules, "ultralytics.nn", SimpleNamespace(tasks=tasks))
+    monkeypatch.setitem(sys.modules, "ultralytics.utils", SimpleNamespace(downloads=SimpleNamespace()))
     (tmp_path / "best.pt").write_bytes(b"weights")
     with pytest.raises(ValueError, match="SHA-256"):
         step.load(tmp_path / "best.pt", "0" * 64)
     with pytest.raises(RuntimeError, match="safe load is off"):
         step.load(tmp_path / "best.pt")
+
+
+def user_model(names, *, task="detect", yaml=None, imgsz=640, kpt_names=None):
+    head = SimpleNamespace(nc=2)
+    inner = SimpleNamespace(names=names, model=[head], yaml=yaml or {}, kpt_shape=[2, 3], kpt_names=kpt_names)
+    return SimpleNamespace(model=inner, task=task, overrides={"imgsz": imgsz})
+
+
+def test_a_model_is_refused_before_the_conversion():
+    good = {0: "mouse", 1: " no"}  # The sidecar gets the names of the file, so they do not change here.
+    assert step.read_model(user_model(good)) == (["mouse", " no"], None, 640)
+    assert step.read_model(user_model(good, task="pose", kpt_names={0: POINTS, 1: POINTS}))[1] == POINTS
+    for model, message in (
+        (user_model({}), "one name for each class"),
+        (user_model({0: "mouse"}), "one name for each class"),
+        (user_model({0: "mouse", 1: " "}), "empty name"),
+        (user_model({0: "mouse", 1: "mouse"}), "two classes have the name mouse"),
+        (user_model(good, yaml={"channels": 1}), "1 color channels"),
+        (user_model(good, imgsz="//server/x"), "image size"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            step.read_model(model)
+
+
+@pytest.mark.parametrize("names", [None, {}, ["snout", "tail"], {0: "snout", 1: "tail"}])
+def test_keypoint_names_of_another_form_become_numbers(names):
+    assert keypoint_names(2, names) == ["0", "1"]
+
+
+def test_a_picture_with_no_result_is_not_an_agreement(tmp_path, monkeypatch):
+    empty = SimpleNamespace(numpy=lambda: np.empty((0, 4))), SimpleNamespace(numpy=lambda: np.empty(0))
+    result = SimpleNamespace(boxes=SimpleNamespace(xyxy=empty[0], conf=empty[1], cls=empty[1]), keypoints=None)
+    model = SimpleNamespace(task="detect", predict=lambda *_, **__: [result])
+    monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=lambda *_, **__: model))
+    with pytest.raises(NoResultError):
+        compare(model, tmp_path / "x.onnx", np.zeros((8, 8, 3), np.uint8), 8, 3)
 
 
 def test_only_detections_that_a_pipeline_can_use_are_compared():

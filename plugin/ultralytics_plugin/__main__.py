@@ -1,17 +1,17 @@
 """The conversation with the user. FreeMoCap starts this module."""
 
+import contextlib
 import shutil
 import tempfile
 from pathlib import Path
 
-from freemocap_plugin_kit import Host, PluginError, connect
+from freemocap_plugin_kit import Host, PluginError, connect, converter
 from pydantic import BaseModel, DirectoryPath, Field, FilePath, SecretStr, field_validator, model_validator
 
-from ultralytics_exporter.export.convert import configure_upstream, convert, find_checkpoint, load
-from ultralytics_exporter.export.graph import keypoint_names
-from ultralytics_exporter.families import BATCH, IMAGE_SIZE
-from ultralytics_plugin import describe
+from ultralytics_exporter.export.convert import configure_upstream, convert, find_checkpoint, load, read_model
+from ultralytics_exporter.families import BATCH
 from ultralytics_plugin.account import KEY_PAGE, Account, AccountError, KeyRefusedError
+from ultralytics_plugin.describe import PLUGIN, describe, usable_points
 
 LICENSE_NOTICE = (
     "Ultralytics puts the models that its library trains under the license AGPL-3.0. This import writes that license in the model. "
@@ -119,8 +119,11 @@ def read_picture(path: Path):
     import cv2
     import numpy as np
 
-    data = np.fromfile(path, np.uint8)
-    return cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None
+    try:
+        data = np.fromfile(path, np.uint8)
+        return cv2.imdecode(data, cv2.IMREAD_COLOR) if data.size else None
+    except (OSError, cv2.error):  # A file that another program holds, or a picture above the limit of OpenCV.
+        return None
 
 
 def ask_details(host: Host, suggested: str):
@@ -148,13 +151,7 @@ def ask_details(host: Host, suggested: str):
                 raise ValueError("This file is not a picture that the plugin can read.")
             return picture
 
-        @model_validator(mode="after")
-        def _is_free(self):
-            if not host.claim_name(describe.model_id_for(self.name)):
-                raise ValueError("Another model has this name. Give the model another name.")
-            return self
-
-    return host.ask(NameTheModel)
+    return host.ask_name(NameTheModel)
 
 
 def ask_points(host: Host, names: list[str]) -> list[str]:
@@ -166,40 +163,11 @@ def ask_points(host: Host, names: list[str]) -> list[str]:
         @field_validator("points")
         @classmethod
         def _fit(cls, points: list[str]) -> list[str]:
-            points = describe.clean_names(points)
-            if problem := describe.names_problem(points, len(names)):
-                raise ValueError(problem)
-            return points
+            if len(points) != len(names):
+                raise ValueError(f"The model has {len(names)} keypoints. Give {len(names)} names, one on each line.")
+            return converter.point_names(points)
 
     return host.ask(NameTheKeypoints).points
-
-
-def ask_pipeline(host: Host, classes: list[str]) -> tuple[dict, int, str | None] | None:
-    """The installed pipeline that gets the box model, the place of its detector, and the class to keep."""
-    detectors = {model["key"].partition("==")[0] for model in host.list_models() if model["roles"] == ["object_detector"]}
-    offers = {}
-    for entry in host.list_pipelines():
-        pipeline = host.get_pipeline(entry["key"])
-        place = describe.detector_node(pipeline, detectors)
-        if place is not None:
-            offers[entry["key"]] = (pipeline, place)
-    if not offers:
-        host.notice("This model finds only boxes, and no pipeline here can use it. It is imported alone, and it does not track by itself.")
-        return None
-    none = "Import only the model"
-    key = host.choose(
-        "Which pipeline gets this model?",
-        {**{key: pipeline["name"] for key, (pipeline, _) in offers.items()}, "": none},
-        "This model finds only boxes. A pipeline can use it to find the subject, and then its own model finds the points. "
-        "You get a copy, and the pipeline itself does not change.",
-    )
-    if not key:
-        return None
-    keep = None
-    if len(classes) > 1:
-        chosen = host.choose("What must the pipeline track?", {**dict(enumerate(classes)), -1: "Each of these"})
-        keep = classes[chosen] if chosen >= 0 else None
-    return *offers[key], keep
 
 
 def check(host: Host, model, files: dict[str, Path], details, image_size: int) -> dict[str, Path]:
@@ -207,13 +175,16 @@ def check(host: Host, model, files: dict[str, Path], details, image_size: int) -
     import cv2
     from ultralytics.utils import ASSETS
 
-    from ultralytics_exporter.export.compare import LIMITS, compare
+    from ultralytics_exporter.export.compare import LIMITS, NoResultError, compare
 
     picture = read_picture(details.picture or ASSETS / "bus.jpg")
     good = {}
     for done, (precision, file) in enumerate(files.items()):
         host.progress(0.6 + 0.15 * done, f"Comparing the {precision} model with the original")
-        worst, count, shown = compare(model, file, picture, image_size, BATCH)
+        try:
+            worst, count, shown = compare(model, file, picture, image_size, BATCH)
+        except NoResultError:
+            raise PluginError("The original model gives no result for this picture. Start again with another picture.") from None
         print(f"{precision}: {worst}, {count} detections")
         if all(worst[kind] <= limit for kind, limit in LIMITS[precision].items()):
             good[precision] = file
@@ -232,7 +203,8 @@ def check(host: Host, model, files: dict[str, Path], details, image_size: int) -
 
 
 def main() -> None:
-    with connect() as host, tempfile.TemporaryDirectory(dir=host.work_folder, ignore_cleanup_errors=True) as scratch:
+    with connect() as host, tempfile.TemporaryDirectory(dir=host.work_folder, ignore_cleanup_errors=True) as scratch, contextlib.chdir(scratch):
+        # In the scratch folder: a relative path of ultralytics must not reach the folder of the plugin, which holds code.
         configure_upstream(Path(scratch))
         checkpoint = Path(scratch, "model.pt")
         try:
@@ -242,32 +214,25 @@ def main() -> None:
         host.progress(None, "Reading the model")
         try:
             model = load(checkpoint)
-            points = keypoint_names(model.model.kpt_shape[0], getattr(model.model, "kpt_names", None)) if model.task == "pose" else None
+            classes, points, image_size = read_model(model)
         except ValueError as error:
             raise PluginError(f"FreeMoCap cannot use this model: {error}") from error
 
         host.notice(LICENSE_NOTICE)
+        if points:
+            points = usable_points(points) or ask_points(host, points)
+        place = None if points else converter.ask_detector_place(host, classes)
         details = ask_details(host, name)
-        if points and describe.need_names(points):
-            points = ask_points(host, points)
-        target = None if points else ask_pipeline(host, list(model.names.values()))
 
         host.progress(0.1, "Converting the model")
-        model_id = describe.model_id_for(details.name)
-        image_size = model.overrides.get("imgsz", IMAGE_SIZE)
+        model_id = converter.model_id(details.name)
         size = f"{image_size}x{image_size}"
-        files, _ = convert(checkpoint, host.work_folder / describe.PLUGIN / model_id, f"{model_id}-{size}", image_size=image_size)
+        folder = converter.model_folder(host.work_folder, PLUGIN, model_id)
+        files, _ = convert(checkpoint, folder, f"{model_id}-{size}", image_size=image_size)
         files = check(host, model, files, details, image_size)
 
         host.progress(0.95, "Writing the files")
-        written = describe.write_model(host.work_folder, details.name, files, size, points)
-        pipeline = None
-        if points:
-            pipeline = describe.pose_pipeline(details.name, size, len(points))
-        elif target:
-            installed, place, keep = target
-            pipeline = describe.detector_pipeline(installed, place, details.name, size, keep)
-        host.done(**written, pipelines=[describe.write_pipeline(host.work_folder, pipeline)] if pipeline else [])
+        host.done(**describe(host.work_folder, details.name, files, size, points, place))
 
 
 if __name__ == "__main__":

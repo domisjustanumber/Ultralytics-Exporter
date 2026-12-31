@@ -33,7 +33,7 @@ class Account:
 
     def _call(self, method: Callable, *path: str, **query: int) -> dict:
         try:
-            return method(*path, **query)
+            reply = method(*path, **query)
         except APIConnectionError:
             raise AccountError("Ultralytics did not answer. Check the internet connection, and try again.") from None
         except APIError as error:
@@ -41,6 +41,9 @@ class Account:
                 raise KeyRefusedError("Ultralytics refused the key. Copy the complete key, or make a new one.") from None
             reason = error.json.get("error", "") if isinstance(error.json, dict) else ""
             raise AccountError(f"Ultralytics refused the request (code {error.status_code}). {str(reason)[:200]}".strip()) from None
+        if not isinstance(reply, dict):  # For example the sign-in page of a company network.
+            raise AccountError("The answer did not come from Ultralytics. Check if this network needs a sign-in, and try again.")
+        return reply
 
     def owners(self) -> dict[str, str]:
         """The user and the teams that this key can open: the name in an address, and the name for people."""

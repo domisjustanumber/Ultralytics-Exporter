@@ -2,11 +2,12 @@
 have the environment of the plugin. First make the models, and install the plugin from the zip:
 
     uv run --project export-env --no-sync python tests/check_convert.py temp/check-convert
-    uv run --no-sync python tools/build_plugin.py temp/plugin/plugin.zip
+    uv run --no-sync python -m freemocap_plugin_kit.pack plugin temp/plugin
     <unpack the zip in temp/plugin/install>
     uv sync --frozen --no-dev --project temp/plugin/install
 
-Then run this file with a Python that has `freemocap-plugin-kit` and skellytracker, for example the one of FreeMoCap:
+Then run this file with a Python that has `freemocap-plugin-kit` and the skellytracker of FreeMoCap. The commit of
+skellytracker in the `pyproject.toml` of this repository can be too old for the test host. `case` is the name of one case:
 
     <python> tests/check_plugin.py temp/plugin/install temp/check-convert/runs [case ...]
 
@@ -110,6 +111,8 @@ def launch(folder: Path, answers: list[dict], work: Path, **more):
     print(f"  {outcome.kind}: {outcome.keys or outcome.message}")
     if outcome.kind == "failed" and "Traceback" in text:
         print(text)
+    if outcome.kind == "imported":
+        assert not (advice := [what for kind, what in script.shown if kind == "advice"]), advice
     return outcome, script, text
 
 
@@ -135,8 +138,8 @@ def case_file(install: Path, runs: Path, work: Path) -> None:
     """A box model, a taken name, a copy of an installed pipeline, and a picture of the user with a path that is not ASCII."""
     picture = work / "Bild é 鼠.jpg"
     shutil.copy(next(install.glob(".venv/Lib/site-packages/ultralytics/assets/zidane.jpg")), picture)
-    answers = [{"choice": "file"}, {"file": str(runs / "yolo26n/weights/best.pt")}, {"name": "Taken"},
-               {"name": "Finder", "picture": str(picture)}, {"choice": INSTALLED["pipelines"][0]["key"]}, {"choice": 1}]  # fmt: skip
+    answers = [{"choice": "file"}, {"file": str(runs / "yolo26n/weights/best.pt")},
+               {"choice": INSTALLED["pipelines"][0]["key"]}, {"choice": 1}, {"name": "Taken"}, {"name": "Finder", "picture": str(picture)}]  # fmt: skip
     # skellytracker checks a pipeline only when it has each model, so this case checks the content here.
     outcome, _, _ = launch(install, answers, work, taken_names=["taken"], **INSTALLED)
     sidecar, pipeline = results(work)
@@ -183,9 +186,10 @@ def case_names(install: Path, runs: Path, work: Path) -> None:
     python = install / ".venv/Scripts/python.exe"
     subprocess.run([python, "-c", code, runs / "yolo26n-pose/weights/best.pt", unnamed], check=True,
                    env={**os.environ, "YOLO_CONFIG_DIR": str(work)})  # fmt: skip
-    answers = [{"choice": "file"}, {"file": str(unnamed)}, {}, {"points": ["left ear", "left_ear", "tail"]}, {"points": ["nose", "left ear", "tail"]}]
+    answers = [{"choice": "file"}, {"file": str(unnamed)}, {"points": ["left ear", "left_ear", "tail"]},
+               {"points": ["nose", "left ear", "tail"]}, {}]  # fmt: skip
     outcome, script, _ = launch(install, answers, work)
-    assert outcome.kind == "imported" and "same name" in str(script.shown), outcome
+    assert outcome.kind == "imported" and "More than one point" in str(script.shown), outcome
     assert results(work)[0]["keypoint"]["point_names"] == ["nose", "left_ear", "tail"]
 
 

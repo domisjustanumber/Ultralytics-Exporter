@@ -15,6 +15,10 @@ STRONGEST = 10  # At most this number of detections of ultralytics must be in th
 LIMITS = {"fp32": {"pixels": 0.05, "score": 0.001}, "fp16": {"pixels": 2.0, "score": 0.01}}
 
 
+class NoResultError(ValueError):
+    """The original model gives nothing for the picture, so there is nothing to compare."""
+
+
 def _rows(result) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The positions (box and keypoints), the scores and the classes of one result."""
     boxes = result.boxes
@@ -47,6 +51,8 @@ def compare(model, file: Path, picture: np.ndarray, image_size: int, batch: int)
     found, found_scores, found_classes = _rows(ours)
     scale = image_size / max(picture.shape[:2])
     worst = {"pixels": 0.0, "score": 0.0}
+    if not len(scores):
+        raise NoResultError
     for i in compared(scores):
         same = found_classes == classes[i]
         if not same.any():
@@ -55,5 +61,8 @@ def compare(model, file: Path, picture: np.ndarray, image_size: int, batch: int)
         nearest = distance.argmin()
         worst["pixels"] = max(worst["pixels"], float(distance[nearest]))
         worst["score"] = max(worst["score"], float(abs(found_scores[same][nearest] - scores[i])))
+    if not all(str(name).isascii() for name in model.names.values()):
+        # Ultralytics downloads a font for other letters.
+        theirs.names = ours.names = {i: str(i) for i in model.names}
     shown = [result[result.boxes.conf >= MIN_SCORE].plot() for result in (theirs, ours)]
     return worst, len(theirs.boxes[theirs.boxes.conf >= MIN_SCORE]), np.hstack(shown)

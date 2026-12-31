@@ -35,6 +35,7 @@ These entries are `accepted`.
 | [673S](entries/673S-v2-is-the-default-branch.md) | `v2` is the default branch and the target of PRs; `main` and `yolo26-33-plan` are deleted from GitHub | accepted |
 | [28SD](entries/28SD-the-plugin-compares-only-usable-detections.md) | The plugin compares only detections that a pipeline can use; with none, it compares the strongest guesses; the limits stay | accepted |
 | [M88H](entries/M88H-the-export-error-of-an-fp32-file-has-a-limit.md) | The parity run fails an fp32 file with an export error above 0.05 pixels or 0.0001 | accepted |
+| [GD3E](entries/GD3E-a-model-of-a-user-opens-no-address-and-no-file.md) | A user model can open no address and no file; the plugin uses `freemocap_plugin_kit` | accepted |
 
 ### Proposed
 

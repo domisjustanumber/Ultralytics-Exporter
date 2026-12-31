@@ -4,16 +4,19 @@ import ast
 import re
 from pathlib import Path
 
-import onnx
+# onnx is imported in the functions: the plugin shows its first screen before it needs onnx.
 
 
 def keypoint_names(count: int, by_class: dict | None) -> list[str]:
     """The one name list of a pose model. `by_class` is `kpt_names` of ultralytics: the names for each class.
 
-    A model with no names gets the numbers that ultralytics itself gives when a dataset names no keypoint.
+    A model with no names gets the numbers that ultralytics itself gives when a dataset names no keypoint. So does a model
+    with another form than a list for each class: ultralytics does not check it.
     """
+    if not (isinstance(by_class, dict) and by_class and all(isinstance(points, (list, tuple)) for points in by_class.values())):
+        by_class = {0: range(count)}
     # The spec permits no whitespace and no `/` in a point name (V-post.keypoint.landmark_schema-3).
-    clean = [[re.sub(r"[\s/]+", "_", str(name)) for name in points] for points in (by_class or {0: range(count)}).values()]
+    clean = [[re.sub(r"[\s/]+", "_", str(name).strip()) for name in points] for points in by_class.values()]
     first, *others = clean
     if any(points != first for points in others):
         raise ValueError("the classes have different keypoint names. A sidecar has one list of names.")
@@ -24,6 +27,8 @@ def keypoint_names(count: int, by_class: dict | None) -> list[str]:
 
 def read_graph(path: Path) -> dict:
     """The task, the input, the output, the class names and the keypoints of an ONNX file with one input and one output."""
+    import onnx
+
     model = onnx.load(path)
     (graph_input,), (graph_output,) = model.graph.input, model.graph.output
 
@@ -54,6 +59,8 @@ def read_graph(path: Path) -> dict:
 
 def remove_description(path: Path) -> None:
     """Remove the metadata key `description`. Ultralytics writes the path of the dataset of the user in it."""
+    import onnx
+
     model = onnx.load(path)
     kept = [p for p in model.metadata_props if p.key != "description"]
     del model.metadata_props[:]

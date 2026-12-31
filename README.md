@@ -35,7 +35,7 @@ A pose model gets its own pipeline. A detect model finds only boxes, so it needs
 To make the zip of the plugin from this repository, run:
 
 ```
-uv run python tools/build_plugin.py temp/plugin.zip
+uv run python -m freemocap_plugin_kit.pack plugin temp/plugin
 ```
 
 ## The exporter

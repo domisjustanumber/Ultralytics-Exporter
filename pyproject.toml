@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest==9.1.1", "pre-commit==4.7.0"]
+dev = ["pytest==9.1.1", "pre-commit==4.7.0", "freemocap-plugin-kit"]
 
 [tool.uv]
 # The lock covers the systems that skellytracker supports.
@@ -26,6 +26,7 @@ environments = [
 ]
 
 [tool.uv.sources]
+freemocap-plugin-kit = { path = "plugin/freemocap_plugin_kit-0.1.0.dev1-py3-none-any.whl" }
 skellytracker = { git = "https://github.com/domisjustanumber/skellytracker", rev = "54c3891f7a9e5d68b45d9a1d595d5124aaedbe51" }
 
 [tool.pytest.ini_options]
