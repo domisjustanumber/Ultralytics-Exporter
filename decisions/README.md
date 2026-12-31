@@ -33,6 +33,7 @@ These entries are `accepted`.
 | [W4A2](entries/W4A2-lines-for-the-layout-that-freemocap-knows.md) | A pose model of a user with exactly the points of `COCO17` gets that schema and its lines; other layouts get none; the helper is `freemocap-plugin-kit` | accepted |
 | [Q0T3](entries/Q0T3-license-of-the-repository.md) | The license of the repository is `AGPL-3.0-only`; copied files keep their own license | accepted |
 | [673S](entries/673S-v2-is-the-default-branch.md) | `v2` is the default branch and the target of PRs; `main` and `yolo26-33-plan` are deleted from GitHub | accepted |
+| [28SD](entries/28SD-the-plugin-compares-only-usable-detections.md) | The plugin compares only detections that a pipeline can use; with none, it compares the strongest guesses; the limits stay | accepted |
 
 ### Proposed
 

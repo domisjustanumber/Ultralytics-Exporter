@@ -59,8 +59,9 @@ class SignInToUltralytics(BaseModel):
 
 
 def sign_in(host: Host) -> tuple[Account, dict[str, str]]:
+    screen = SignInToUltralytics
     while True:
-        answer = host.ask(SignInToUltralytics)
+        answer = host.ask(screen)
         if answer.open_page:
             host.open_address(KEY_PAGE)
             continue
@@ -69,7 +70,11 @@ def sign_in(host: Host) -> tuple[Account, dict[str, str]]:
             account = Account(answer.key.get_secret_value().strip())
             return account, account.owners()
         except KeyRefusedError as error:
-            host.notice(str(error))
+
+            class SignInAgain(SignInToUltralytics):  # not a notice: FreeMoCap shows each notice until the end
+                __doc__ = f"{error} {SignInToUltralytics.__doc__}"
+
+            screen = SignInAgain
 
 
 def model_of_account(host: Host, target: Path) -> str:
@@ -143,11 +148,13 @@ def ask_details(host: Host, suggested: str):
                 raise ValueError("This file is not a picture that the plugin can read.")
             return picture
 
-    while True:
-        details = host.ask(NameTheModel)
-        if host.claim_name(describe.model_id_for(details.name)):
-            return details
-        host.notice("Give the model another name.")
+        @model_validator(mode="after")
+        def _is_free(self):
+            if not host.claim_name(describe.model_id_for(self.name)):
+                raise ValueError("Another model has this name. Give the model another name.")
+            return self
+
+    return host.ask(NameTheModel)
 
 
 def ask_points(host: Host, names: list[str]) -> list[str]:

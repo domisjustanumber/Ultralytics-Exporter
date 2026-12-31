@@ -10,7 +10,7 @@ import numpy as np
 
 from ultralytics_exporter.families import MAX_DETECTIONS, MIN_SCORE
 
-STRONGEST = 10  # The number of detections of ultralytics that must be in the result of the ONNX file.
+STRONGEST = 10  # At most this number of detections of ultralytics must be in the result of the ONNX file.
 # In pixels of the model input. A file above its limit is damaged. The parity run has the exact limits.
 LIMITS = {"fp32": {"pixels": 0.05, "score": 0.001}, "fp16": {"pixels": 2.0, "score": 0.01}}
 
@@ -24,8 +24,15 @@ def _rows(result) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return positions, boxes.conf.numpy(), boxes.cls.numpy()
 
 
+def compared(scores: np.ndarray) -> np.ndarray:
+    """The rows to compare: the strongest detections that a pipeline can use, or with none of these the strongest guesses."""
+    strongest = np.argsort(-scores)[:STRONGEST]
+    usable = strongest[scores[strongest] >= MIN_SCORE]
+    return usable if len(usable) else strongest
+
+
 def compare(model, file: Path, picture: np.ndarray, image_size: int, batch: int) -> tuple[dict[str, float], int, np.ndarray]:
-    """The largest differences for the strongest detections, the count of detections of ultralytics at the normal score
+    """The largest differences for the rows of `compared`, the count of detections of ultralytics at the normal score
     limit, and a picture with the detections of ultralytics at the left and of the ONNX file at the right.
 
     `model` is the result of `load`, and `picture` is BGR.
@@ -40,7 +47,7 @@ def compare(model, file: Path, picture: np.ndarray, image_size: int, batch: int)
     found, found_scores, found_classes = _rows(ours)
     scale = image_size / max(picture.shape[:2])
     worst = {"pixels": 0.0, "score": 0.0}
-    for i in np.argsort(-scores)[:STRONGEST]:
+    for i in compared(scores):
         same = found_classes == classes[i]
         if not same.any():
             return {"pixels": np.inf, "score": np.inf}, 0, picture

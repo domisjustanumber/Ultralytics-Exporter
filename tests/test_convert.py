@@ -3,12 +3,14 @@
 import sys
 from types import SimpleNamespace
 
+import numpy as np
 import onnx
 import pytest
 from onnx import TensorProto, helper
 from skellytracker.core.model_spec.loader import load_sidecar
 
 from ultralytics_exporter.export import convert as step
+from ultralytics_exporter.export.compare import compared
 from ultralytics_exporter.export.graph import read_graph
 from ultralytics_exporter.sidecar.build import WEIGHTS_LICENSE, build_sidecar, sidecar_bytes
 
@@ -96,6 +98,12 @@ def test_no_checkpoint_loads_when_the_hash_or_the_safe_load_is_wrong(tmp_path, m
         step.load(tmp_path / "best.pt", "0" * 64)
     with pytest.raises(RuntimeError, match="safe load is off"):
         step.load(tmp_path / "best.pt")
+
+
+def test_only_detections_that_a_pipeline_can_use_are_compared():
+    assert compared(np.array([0.002, 0.9, 0.24, 0.25])).tolist() == [1, 3]
+    assert compared(np.array([0.002, 0.2])).tolist() == [1, 0]  # nothing to use: the guesses
+    assert len(compared(np.full(300, 0.9))) == 10
 
 
 def test_keypoint_names_of_a_file(tmp_path):
