@@ -19,6 +19,7 @@ writer and the parity code.
 
 | Path | Role |
 |---|---|
+| `README.md` | The front page for a person who visits the repository |
 | `AGENTS.md` | The root instructions file for coding agents |
 | `CLAUDE.md` | Imports this file. It has no other content. |
 | `decisions/` | Decision log ([`README.md`](decisions/README.md)) and its open work ([`open-work.md`](decisions/open-work.md)) |
